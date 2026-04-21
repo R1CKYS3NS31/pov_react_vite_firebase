@@ -7,7 +7,7 @@ import {
   saveDocData,
 } from "../config/firebase-firestore";
 
-const docName = "users";
+const collectionName = "users";
 
 /**
  * Create a new user with generated ID.
@@ -26,7 +26,7 @@ export const saveUserFirebase = (user = {}) => {
     isUser: isUser ?? true,
   };
 
-  return saveDocData(docName, "", userData)
+  return saveDocData(collectionName, "", userData)
     .then((snapshot) => getUserFirebase(snapshot.id))
     .catch((error) => {
       console.warn(`Failed to save user: `, error);
@@ -53,7 +53,7 @@ export const setUserFirebase = (user = {}) => {
     isUser: isUser ?? true,
   };
 
-  return setDocData(docName, uid, userData)
+  return setDocData(collectionName, uid, userData)
     .then(() => getUserFirebase(uid))
     .catch((error) => {
       console.warn(`Failed to set user: `, error);
@@ -65,7 +65,7 @@ export const setUserFirebase = (user = {}) => {
  * Get all users.
  */
 export const getUsersFirebase = () => {
-  return loadDocsData(docName)
+  return loadDocsData(collectionName)
     .catch((error) => {
       console.warn(`Failed to get users: `, error);
       throw error;
@@ -78,7 +78,7 @@ export const getUsersFirebase = () => {
 export const getUserFirebase = (userId) => {
   if (!userId) return Promise.reject(new Error("User ID is required"));
   
-  return loadDocDataById(docName, userId)
+  return loadDocDataById(collectionName, userId)
     .catch((error) => {
       console.warn(`Failed to get user ${userId}: `, error);
       throw error;
@@ -91,7 +91,7 @@ export const getUserFirebase = (userId) => {
 export const updateUserFirebase = (userId, user) => {
   if (!userId) return Promise.reject(new Error("User ID is required"));
 
-  return updateDocData(docName, userId, user)
+  return updateDocData(collectionName, userId, user)
     .then(() => getUserFirebase(userId))
     .catch((error) => {
       console.warn(`Failed to update user: `, error);
@@ -105,7 +105,7 @@ export const updateUserFirebase = (userId, user) => {
 export const deleteUserFirebase = (userId) => {
   if (!userId) return Promise.reject(new Error("User ID is required"));
 
-  return deleteDocData(docName, userId)
+  return deleteDocData(collectionName, userId)
     .catch((error) => {
       console.warn(`Failed to delete user: `, error);
       throw error;
