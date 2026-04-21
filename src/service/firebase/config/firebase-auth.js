@@ -18,156 +18,112 @@ import { firebaseApp } from "./firebase-config";
 const auth = getAuth(firebaseApp);
 auth.useDeviceLanguage();
 
-// Sign-in PoV in Firebase using popup auth and Google as the identity provider.
-export const signInWithGoogleAUth = async () => {
+/**
+ * Sign in with Google Popup.
+ */
+export const signInWithGoogleAuth = () => {
   const provider = new GoogleAuthProvider();
-  return await signInWithPopup(auth, provider);
+  return signInWithPopup(auth, provider).then((result) => result.user);
 };
 
-// sign-up
-export const signUpUserWithEmailAndPassword = async (
+/**
+ * Sign up with email/password and set profile.
+ */
+export const signUpUserWithEmailAndPassword = (
   email,
   password,
   displayName,
   displayPicture
 ) => {
-  return await createUserWithEmailAndPassword(auth, email, password)
-    .then((userCredential) => {
-      const user = userCredential.user;
-      updateProfile(user, {
-        displayName: displayName,
-        photoURL: displayPicture,
-      }).catch((error) => {
-        throw error;
-      });
-      return user;
-    })
-    .catch((error) => {
-      throw error;
-    });
-};
-
-// sign-in
-export const signInUserWithEmailAndPassword = async (email, password) => {
-  return signInWithEmailAndPassword(auth, email, password)
-    .then((userCredential) => {
-      return userCredential.user;
-    })
-    .catch((error) => {
-      throw error;
-    });
-};
-
-// sign-out of PoV
-export const signOutFirebaseUser = async () => {
-  return await signOut(auth);
-};
-
-// Returns true if a user is signed-in.
-export const isUserSignedIn = () => {
-  return !!auth.currentUser;
-};
-
-// Triggers when the auth state change for instance when the user signs-in or signs-out.
-export const getCurrentUser = () => {
-  return auth.currentUser;
-};
-
-export const updateUserProfile = async (displayName, displayPicture) => {
-  if (getCurrentUser()) {
-    return await updateProfile(auth.currentUser, {
-      displayName: displayName,
+  return createUserWithEmailAndPassword(auth, email, password).then((userCredential) => {
+    const user = userCredential.user;
+    return updateProfile(user, {
+      displayName,
       photoURL: displayPicture,
-    })
-      .then(() => {
-        return auth.currentUser;
-      })
-      .catch((error) => {
-        throw error;
-      });
-  } else {
-    throw Error("please sign-in");
-  }
+    }).then(() => user);
+  });
 };
 
-export const updateUserEmailFirebase = async (email) => {
-  return await updateEmail(auth.currentUser, email)
-    .then(() => {
-      return;
-    })
-    .catch((error) => {
-      throw error;
-    });
+/**
+ * Sign in with email/password.
+ */
+export const signInUserWithEmailAndPassword = (email, password) => {
+  return signInWithEmailAndPassword(auth, email, password).then((userCredential) => userCredential.user);
 };
 
-export const updateUserPasswordFirebase = async (password) => {
-  return await updatePassword(auth.currentUser, password)
-    .then(() => {
-      return;
-    })
-    .catch((error) => {
-      throw error;
-    });
+/**
+ * Sign out.
+ */
+export const signOutFirebaseUser = () => {
+  return signOut(auth);
 };
 
-// const updateUserDetails = async (user = currentUser()) => {
-//     return await updateCurrentUser(auth, user);
-// };
+/**
+ * Check if user is signed in.
+ */
+export const isUserSignedIn = () => !!auth.currentUser;
 
-// const resetUserEmail = async (user) => {
-//   if (currentUser) {
-//     return await sendEmailVerification(currentUser)
-//       .then(async () => {
-//         await updateEmail(currentUser, user.email)
-//           .then(() => {
-//             return currentUser;
-//           })
-//           .catch((error) => {
-//             throw error;
-//           });
-//       })
-//       .catch((error) => {
-//         throw error;
-//       });
-//   } else {
-//     return Error("please sign-in");
-//   }
-// };
+/**
+ * Get current user.
+ */
+export const getCurrentUser = () => auth.currentUser;
 
-// const resetUserPassword = async (user) => {
-//   if (currentUser) {
-//     return await sendEmailVerification(currentUser)
-//       .then(async () => {
-//         return await sendPasswordResetEmail(auth, user.email)
-//           .then(async () => {
-//             return await updatePassword(currentUser, user.password)
-//               .then(() => {
-//                 return currentUser;
-//               })
-//               .catch((error) => {
-//                 throw error;
-//               });
-//           })
-//           .catch((error) => {
-//             throw error;
-//           });
-//       })
-//       .catch((error) => {
-//         throw error;
-//       });
-//   } else throw Error("please sign-in");
-// };
+/**
+ * Update current user's profile.
+ */
+export const updateUserProfile = (displayName, displayPicture) => {
+  const user = auth.currentUser;
+  if (!user) return Promise.reject(new Error("User not signed in"));
 
-// const deleteUserProfile = async () => {
-//   if (currentUser) {
-//     await deleteUser(currentUser)
-//       .then(() => {
-//         return
-//       })
-//       .catch((error) => {
-//         throw error;
-//       });
-//   } else {
-//     return Error("please sign-in");
-//   }
-// };
+  return updateProfile(user, {
+    displayName,
+    photoURL: displayPicture,
+  }).then(() => user);
+};
+
+/**
+ * Update current user's email.
+ */
+export const updateUserEmailFirebase = (email) => {
+  const user = auth.currentUser;
+  if (!user) return Promise.reject(new Error("User not signed in"));
+
+  return updateEmail(user, email);
+};
+
+/**
+ * Update current user's password.
+ */
+export const updateUserPasswordFirebase = (password) => {
+  const user = auth.currentUser;
+  if (!user) return Promise.reject(new Error("User not signed in"));
+
+  return updatePassword(user, password);
+};
+
+/**
+ * Send email verification.
+ */
+export const sendVerificationEmail = () => {
+  const user = auth.currentUser;
+  if (!user) return Promise.reject(new Error("User not signed in"));
+
+  return sendEmailVerification(user);
+};
+
+/**
+ * Send password reset email.
+ */
+export const sendResetPasswordEmail = (email) => {
+  return sendPasswordResetEmail(auth, email);
+};
+
+/**
+ * Delete user account.
+ */
+export const deleteUserAccount = () => {
+  const user = auth.currentUser;
+  if (!user) return Promise.reject(new Error("User not signed in"));
+
+  return deleteUser(user);
+};

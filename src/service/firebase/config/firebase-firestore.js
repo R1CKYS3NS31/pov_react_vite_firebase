@@ -9,6 +9,7 @@ import {
   limit,
   orderBy,
   query,
+  serverTimestamp,
   setDoc,
   updateDoc,
   where,
@@ -17,146 +18,161 @@ import { firebaseApp } from "./firebase-config";
 
 const firestore = getFirestore(firebaseApp);
 
-export const saveDocData = async (docName, pathSegment = "", docData) => {
-  return await addDoc(collection(firestore, docName, pathSegment), {
+/**
+ * Save data to a collection.
+ */
+export const saveDocData = (collectionName, pathSegment = "", docData) => {
+  const colRef = pathSegment
+    ? collection(firestore, collectionName, pathSegment)
+    : collection(firestore, collectionName);
+
+  return addDoc(colRef, {
     ...docData,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
   })
-    .then((docRef) => {
-      return {
-        id: docRef.id,
-        path: docRef.path,
-      };
-    })
+    .then((docRef) => ({
+      id: docRef.id,
+      path: docRef.path,
+    }))
     .catch((error) => {
       throw error;
     });
 };
 
-export const loadDocsData = async (docName, limitNo = 12, filters = {}) => {
-    const recentQuery = query(
-      collection(firestore, docName),
-      // orderBy("timestamp", "desc"),
-      limit(limitNo),
-    );
-    // const filtersApplied = applyQueryFilters(recentQuery,filters)
+/**
+ * Load documents from a collection with limit and optional filters.
+ */
+export const loadDocsData = (collectionName, limitNo = 12) => {
+  const colRef = collection(firestore, collectionName);
+  const q = query(colRef, limit(limitNo));
 
-    return await getDocs(recentQuery)
-      .then((snapshot) => {
-        // console.log(snapshot.size);
-
-        return {
-          size: snapshot.size,
-          empty: snapshot.empty,
-          docs: snapshot.docs.map((doc) => {
-            return {
-              id: doc.id,
-              exists: doc.exists(),
-              ...doc.data(),
-            };
-          }),
-        };
-      })
-      .catch((error) => {
-        throw error;
-      });
-};
-
-export const loadDocDataById = async (docName, path, pathSegment = "") => {
-  const docRef = doc(collection(firestore, docName), path, pathSegment);
-  return await getDoc(docRef)
-    .then((doc) => {
-      return {
-        ...doc.data(),
-        exists: doc.exists(),
+  return getDocs(q)
+    .then((snapshot) => ({
+      size: snapshot.size,
+      empty: snapshot.empty,
+      docs: snapshot.docs.map((doc) => ({
         id: doc.id,
-      };
-    })
+        exists: doc.exists(),
+        ...doc.data(),
+      })),
+    }))
     .catch((error) => {
       throw error;
-  });
+    });
 };
 
-export const loadDocsDataWhere = async (
-  docName,
+/**
+ * Load a single document by ID.
+ */
+export const loadDocDataById = (collectionName, docId, ...pathSegments) => {
+  const docRef = doc(firestore, collectionName, docId, ...pathSegments);
+
+  return getDoc(docRef)
+    .then((docSnap) => ({
+      id: docSnap.id,
+      exists: docSnap.exists(),
+      ...docSnap.data(),
+    }))
+    .catch((error) => {
+      throw error;
+    });
+};
+
+/**
+ * Load documents with a simple WHERE filter.
+ */
+export const loadDocsDataWhere = (
+  collectionName,
   limitNo = 12,
   filter = { field: "", value: "" },
 ) => {
-    const recentQuery = query(
-      collection(firestore, docName),
-      // orderBy("timestamp", "desc"),
-      limit(limitNo),
-      // filter && where(filter.field, "==", filter.value)
-      where(filter.field, "==", filter.value),
-    );
+  const colRef = collection(firestore, collectionName);
+  const q = query(
+    colRef,
+    where(filter.field, "==", filter.value),
+    limit(limitNo),
+  );
 
-    return await getDocs(recentQuery)
-      .then((snapshot) => {
-        return {
-          size: snapshot.size,
-          empty: snapshot.empty,
-          docs: snapshot.docs.flatMap((docSnapshot) => {
-            return {
-              id: docSnapshot.id,
-              exists: docSnapshot.exists(),
-              ...docSnapshot.data(),
-            };
-          }),
-        };
-      })
-      .catch((error) => {
-        throw error;
-      }); 
+  return getDocs(q)
+    .then((snapshot) => ({
+      size: snapshot.size,
+      empty: snapshot.empty,
+      docs: snapshot.docs.map((docSnap) => ({
+        id: docSnap.id,
+        exists: docSnap.exists(),
+        ...docSnap.data(),
+      })),
+    }))
+    .catch((error) => {
+      throw error;
+    });
 };
 
-export const setDocData = async (
-  docName,
-  path,
-  pathSegment = "",
+/**
+ * Set (overwrite/merge) a document by ID.
+ */
+export const setDocData = (
+  collectionName,
+  docId,
   docData = {},
+  ...pathSegments
 ) => {
-    const docRef = doc(collection(firestore, docName), path, pathSegment);
-    return await setDoc(
-      docRef,
-      { ...docData, createdAt: new Date(), updatedAt: new Date() },
-      { merge: true },
-    )
-      .then((value) => {
-        return value;
-      })
-      .catch((error) => {
-        throw error;
-      });
+  const docRef = doc(firestore, collectionName, docId, ...pathSegments);
+
+  return setDoc(
+    docRef,
+    {
+      ...docData,
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true },
+  )
+    .then(() => ({
+      id: docId,
+      success: true,
+    }))
+    .catch((error) => {
+      throw error;
+    });
 };
 
-export const updateDocData = async (
-  docName,
-  path,
-  pathSegment,
+/**
+ * Update a document by ID.
+ */
+export const updateDocData = (
+  collectionName,
+  docId,
   docData = {},
+  ...pathSegments
 ) => {
-    const docRef = doc(
-      collection(firestore, docName),
-      path,
-      (pathSegment = ""),
-    );
-    return await updateDoc(docRef, { ...docData, updatedAt: new Date() })
-      .then((value) => {
-        return value;
-      })
-      .catch((error) => {
-        throw error;
-      });
+  const docRef = doc(firestore, collectionName, docId, ...pathSegments);
+
+  return updateDoc(docRef, {
+    ...docData,
+    updatedAt: serverTimestamp(),
+  })
+    .then(() => ({
+      id: docId,
+      success: true,
+    }))
+    .catch((error) => {
+      throw error;
+    });
 };
 
-export const deleteDocData = async (docName, path, pathSegment = "") => {
-    const docRef = doc(collection(firestore, docName), path, pathSegment);
-    return await deleteDoc(docRef)
-      .then((value) => {
-        return value;
-      })
-      .catch((error) => {
-        throw error;
-      });
+/**
+ * Delete a document by ID.
+ */
+export const deleteDocData = (collectionName, docId, ...pathSegments) => {
+  const docRef = doc(firestore, collectionName, docId, ...pathSegments);
+
+  return deleteDoc(docRef)
+    .then(() => ({
+      id: docId,
+      success: true,
+    }))
+    .catch((error) => {
+      throw error;
+    });
 };

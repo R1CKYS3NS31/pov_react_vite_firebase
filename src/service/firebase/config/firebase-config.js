@@ -1,21 +1,13 @@
 import { initializeApp } from "firebase/app";
 
 const config = {
-
-  apiKey: "[GCP_API_KEY]",
-
-  authDomain: "pov-firebase.firebaseapp.com",
-
-  projectId: "pov-firebase",
-
-  storageBucket: "pov-firebase.firebasestorage.app",
-
-  messagingSenderId: "105213180884",
-
-  appId: "1:105213180884:web:bccb1f72bd2b05e4997441",
-
-  measurementId: "G-0639D77MJV"
-
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
 export const firebaseApp = initializeApp(config);

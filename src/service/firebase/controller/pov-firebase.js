@@ -10,48 +10,38 @@ import { getUserFirebase } from "./user-firebase";
 
 const docName = "povs";
 
-export const savePoVFirebase = async (pov = {}) => {
+/**
+ * Save a new PoV and populate author.
+ */
+export const savePoVFirebase = (pov = {}) => {
   const { title, description, points, author } = pov;
   const povData = {
-    title: title,
-    description: description,
-    points: points,
-    author: author,
+    title: title || "",
+    description: description || "",
+    points: points || "", // points of view from the author - string
+    author: author || "",
     published: false,
   };
-  return await saveDocData(docName, "", povData)
-    .then((povSnapshot) => {
-      return povPopulate(povSnapshot)
-        .then((pov) => {
-          return pov;
-        })
-        .catch((error) => {
-          console.warn(`Failed to populate PoV: `, error);
-          return povSnapshot;
-        });
-    })
+
+  return saveDocData(docName, "", povData)
+    .then((snapshot) => getPoVFirebase(snapshot.id))
     .catch((error) => {
       console.warn(`Failed to save PoV: `, error);
       throw error;
     });
 };
 
-export const getPoVsFirebase = async () => {
-  return await loadDocsData(docName)
-    .then((povSnapshots) => {
-      return {
-        ...povSnapshots,
-        docs: povSnapshots?.docs?.map((povData) => {
-          return povPopulate(povData)
-            .then((pov) => {
-              return pov;
-            })
-            .catch((error) => {
-              console.warn(`Failed to populate PoV: `, error);
-              return povData;
-            });
-        }),
-      };
+/**
+ * Get all PoVs with populated authors.
+ */
+export const getPoVsFirebase = () => {
+  return loadDocsData(docName)
+    .then((snapshot) => {
+      const populatePromises = snapshot.docs.map((doc) => povPopulate(doc));
+      return Promise.all(populatePromises).then((populatedDocs) => ({
+        ...snapshot,
+        docs: populatedDocs,
+      }));
     })
     .catch((error) => {
       console.warn(`Failed to get PoVs: `, error);
@@ -59,25 +49,20 @@ export const getPoVsFirebase = async () => {
     });
 };
 
-export const getPoVsPublishedFirebase = async () => {
-  return await loadDocsDataWhere(docName, 12, {
+/**
+ * Get published PoVs with populated authors.
+ */
+export const getPoVsPublishedFirebase = () => {
+  return loadDocsDataWhere(docName, 12, {
     field: "published",
     value: true,
   })
-    .then((povSnapshots) => {
-      return {
-        ...povSnapshots,
-        docs: povSnapshots?.docs?.map((povData) => {
-          return povPopulate(povData)
-            .then((pov) => {
-              return pov;
-            })
-            .catch((error) => {
-              console.warn(`Failed to populate PoV: `, error);
-              return povData;
-            });
-        }),
-      };
+    .then((snapshot) => {
+      const populatePromises = snapshot.docs.map((doc) => povPopulate(doc));
+      return Promise.all(populatePromises).then((populatedDocs) => ({
+        ...snapshot,
+        docs: populatedDocs,
+      }));
     })
     .catch((error) => {
       console.warn(`Failed to get published PoVs: `, error);
@@ -85,25 +70,20 @@ export const getPoVsPublishedFirebase = async () => {
     });
 };
 
-export const searchPoVsByTitleFirebase = async (title) => {
-  return await loadDocsDataWhere(docName, 12, {
+/**
+ * Search PoVs by title.
+ */
+export const searchPoVsByTitleFirebase = (title) => {
+  return loadDocsDataWhere(docName, 12, {
     field: "title",
     value: title,
   })
-    .then((povSnapshots) => {
-      return {
-        ...povSnapshots,
-        docs: povSnapshots?.docs?.map((povData) => {
-          return povPopulate(povData)
-            .then((pov) => {
-              return pov;
-            })
-            .catch((error) => {
-              console.warn(`Failed to populate PoV: `, error);
-              return povData;
-            });
-        }),
-      };
+    .then((snapshot) => {
+      const populatePromises = snapshot.docs.map((doc) => povPopulate(doc));
+      return Promise.all(populatePromises).then((populatedDocs) => ({
+        ...snapshot,
+        docs: populatedDocs,
+      }));
     })
     .catch((error) => {
       console.warn(`Failed to search PoVs by title: `, error);
@@ -111,25 +91,20 @@ export const searchPoVsByTitleFirebase = async (title) => {
     });
 };
 
-export const getPoVsByAuthorFirebase = async (authorId) => {
-  return await loadDocsDataWhere(docName, 12, {
+/**
+ * Get PoVs by author.
+ */
+export const getPoVsByAuthorFirebase = (authorId) => {
+  return loadDocsDataWhere(docName, 12, {
     field: "author",
     value: authorId,
   })
-    .then((povSnapshots) => {
-      return {
-        ...povSnapshots,
-        docs: povSnapshots?.docs?.map((povData) => {
-          return povPopulate(povData)
-            .then((pov) => {
-              return pov;
-            })
-            .catch((error) => {
-              console.warn(`Failed to populate PoV: `, error);
-              return povData;
-            });
-        }),
-      };
+    .then((snapshot) => {
+      const populatePromises = snapshot.docs.map((doc) => povPopulate(doc));
+      return Promise.all(populatePromises).then((populatedDocs) => ({
+        ...snapshot,
+        docs: populatedDocs,
+      }));
     })
     .catch((error) => {
       console.warn(`Failed to get PoVs by author: `, error);
@@ -137,64 +112,62 @@ export const getPoVsByAuthorFirebase = async (authorId) => {
     });
 };
 
-export const getPoVFirebase = async (povId) => {
-  return await loadDocDataById(docName, povId, "")
-    .then((povSnapshot) => {
-      return povPopulate(povSnapshot)
-        .then((pov) => {
-          return pov;
-        })
-        .catch((error) => {
-          console.warn(`Failed to populate PoV: `, error);
-          return povSnapshot;
-        });
-    })
+/**
+ * Get a single PoV with populated author.
+ */
+export const getPoVFirebase = (povId) => {
+  return loadDocDataById(docName, povId)
+    .then((snapshot) => povPopulate(snapshot))
     .catch((error) => {
       console.warn(`Failed to get PoV: `, error);
       throw error;
     });
 };
 
-export const updatePoVFirebase = async (povId, pov) => {
-  return await setDocData(docName, povId, "", pov)
-    .then((povSnapshot) => {
-      return povPopulate(povSnapshot)
-        .then((pov) => {
-          return pov;
-        })
-        .catch((error) => {
-          console.warn(`Failed to populate PoV: `, error);
-          return povSnapshot;
-        });
-    })
+/**
+ * Update PoV.
+ */
+export const updatePoVFirebase = (povId, pov) => {
+  return setDocData(docName, povId, pov)
+    .then(() => getPoVFirebase(povId))
     .catch((error) => {
       console.warn(`Failed to update PoV: `, error);
       throw error;
     });
 };
 
-export const deletePoVFirebase = async (povId) => {
-  return await deleteDocData(docName, povId).catch((error) => {
-    console.warn(`Failed to delete PoV: `, error);
-    throw error;
-  });
+/**
+ * Delete PoV.
+ */
+export const deletePoVFirebase = (povId) => {
+  return deleteDocData(docName, povId)
+    .catch((error) => {
+      console.warn(`Failed to delete PoV: `, error);
+      throw error;
+    });
 };
 
-const povPopulate = async (povData) => {
-  return await getUserFirebase(povData?.author)
+/**
+ * Helper to populate PoV author.
+ */
+const povPopulate = (povData) => {
+  if (!povData?.author) {
+    return Promise.resolve({
+      ...povData,
+      author: {},
+    });
+  }
+
+  return getUserFirebase(povData.author)
     .then((author) => ({
-      id: povData?.id,
-      exists: true,
       ...povData,
       author,
     }))
     .catch((error) => {
-      console.warn(`Failed to load author ${povData?.author}:`, error);
+      console.warn(`Failed to load author ${povData.author}:`, error);
       return {
-        id: povData?.id,
-        exists: true,
         ...povData,
-        author: povData?.author || {},
+        author: { id: povData.author }, // Return ID if fetch fails
       };
     });
 };
