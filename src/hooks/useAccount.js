@@ -7,13 +7,21 @@ import {
 } from "../service/firebase/controller/user-firebase";
 import { useFetchData } from "./useFetchData";
 import { useAuth } from "./useAuth";
-import { getMyPoVsFirebase } from "../service/firebase/controller/pov-firebase";
+import {
+  getMyPoVsFirebase,
+  savePoVFirebase,
+  deletePoVFirebase,
+  updatePoVFirebase,
+} from "../service/firebase/controller/pov-firebase";
 
 export const useAccount = () => {
   const [updateUserAccountLoading, setUpdateUserAccountLoading] =
     useState(false);
   const [deleteUserAccountLoading, setDeleteUserAccountLoading] =
     useState(false);
+  const [createLoading, setCreateLoading] = useState(false);
+  const [updateLoading, setUpdateLoading] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const notificationHandler = useNotificationHandler();
   const { notification, notify, closeNotification, handleApiError } =
@@ -78,15 +86,67 @@ export const useAccount = () => {
       .finally(() => setDeleteUserAccountLoading(false));
   }, [notify, handleApiError, isAuthenticated, account]);
 
+
+  
+    const createPov = useCallback(
+      (povData) => {
+        setCreateLoading(true);
+        return savePoVFirebase(povData)
+          .then((response) => {
+            if (response) notify("PoV created successfully!", "success");
+            return response;
+          })
+          .catch(handleApiError)
+          .finally(() => setCreateLoading(false));
+      },
+      [handleApiError, notify],
+    );
+  
+    const updatePov = useCallback(
+      (povId, povData) => {
+        setUpdateLoading(true);
+        return updatePoVFirebase(povId, povData)
+          .then((response) => {
+            if (response) notify("PoV updated successfully!", "success");
+            return response;
+          })
+          .catch(handleApiError)
+          .finally(() => setUpdateLoading(false));
+      },
+      [handleApiError, notify],
+    );
+  
+    const deletePov = useCallback(
+      (povId) => {
+        setDeleteLoading(true);
+        return deletePoVFirebase(povId)
+          .then((response) => {
+            if (response) notify("PoV deleted successfully!", "success");
+            return response;
+          })
+          .catch(handleApiError)
+          .finally(() => setDeleteLoading(false));
+      },
+      [handleApiError, notify],
+    );
+  
+  
+
   const loading =
     userAccountLoading ||
     updateUserAccountLoading ||
     deleteUserAccountLoading ||
+    createLoading ||
+    updateLoading ||
+    deleteLoading ||
     myPoVsLoading;
 
   return {
     account,
     myPoVs,
+    createPov,
+    updatePov,
+    deletePov,
     loading,
     notification,
     closeNotification,

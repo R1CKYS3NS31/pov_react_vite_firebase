@@ -1,8 +1,5 @@
 import { useState } from "react";
-import {
-  alpha,
-  useTheme,
-} from "@mui/material";
+import { alpha, useTheme } from "@mui/material";
 import Stack from "@mui/material/Stack";
 import Grid from "@mui/material/Grid";
 import Box from "@mui/material/Box";
@@ -16,7 +13,7 @@ import IconButton from "@mui/material/IconButton";
 import Fab from "@mui/material/Fab";
 import Chip from "@mui/material/Chip";
 import Tooltip from "@mui/material/Tooltip";
-import { useSearchParams, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
 import EditIcon from "@mui/icons-material/EditRounded";
 import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
@@ -27,7 +24,6 @@ import PersonOutlineIcon from "@mui/icons-material/PersonOutlineRounded";
 import { PovDialog } from "../../components/pov/PovDialog";
 import PovList from "../../components/pov/PovList";
 import { useAccount } from "../../../hooks/useAccount";
-import { usePov } from "../../../hooks/usePov";
 import { AccountSettingsDialog } from "./AccountSettingsDialog";
 
 const Account = () => {
@@ -36,24 +32,14 @@ const Account = () => {
   const primary = theme.palette.primary.main;
   const secondary =
     theme.palette.secondary?.main ?? theme.palette.primary.light;
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState(
-    parseInt(searchParams.get("tab") || "0", 10),
-  );
-  const { isAuthenticated, handleSignOut, handleSignIn } = useAuth();
-  const { account, deleteAccount, updateAccount } = useAccount();
-  const {
-    myPovs,
-    localPovs,
-    loading: povLoading,
-    deletePov,
-    deletePovLocal,
-  } = usePov({});
+
+  const { isAuthenticated, handleSignOut } = useAuth();
+  const { account, deleteAccount, updateAccount, myPoVs, deletePov, loading } =
+    useAccount();
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [povDialogOpen, setPovDialogOpen] = useState(false);
   const [editingPov, setEditingPov] = useState(null);
-  const [isLocalEdit, setIsLocalEdit] = useState(false);
 
   const toArray = (data) => {
     if (!data) return [];
@@ -63,33 +49,21 @@ const Account = () => {
   };
   const toTotalPages = (data) => data?.totalPages ?? 1;
 
-  const localItems = toArray(localPovs);
-  const myItems = toArray(myPovs);
-  const localPages = toTotalPages(localPovs);
-  const myPages = toTotalPages(myPovs);
-
-  const handleTabChange = (_, newValue) => {
-    setActiveTab(newValue);
-    setSearchParams({ tab: newValue });
-  };
-
+  const myItems = toArray(myPoVs);
+  const myPages = toTotalPages(myPoVs);
 
   const handleCreateNew = () => {
     setEditingPov(null);
-    setIsLocalEdit(false);
     setPovDialogOpen(true);
   };
 
-  const handleEditPov = (pov, isLocal = false) => {
+  const handleEditPov = (pov) => {
     setEditingPov(pov);
-    setIsLocalEdit(isLocal);
     setPovDialogOpen(true);
   };
 
-  const handleLocalDelete = (id) => deletePovLocal(id);
-  const handleLocalEdit = (pov) => handleEditPov(pov, true);
   const handleMyDelete = (id) => deletePov(id);
-  const handleMyEdit = (pov) => handleEditPov(pov, false);
+  const handleMyEdit = (pov) => handleEditPov(pov);
 
   return (
     <Box
@@ -199,12 +173,6 @@ const Account = () => {
               sx={{ mb: 3, flexWrap: "wrap" }}
             >
               <Chip
-                label={`${localItems.length} Draft${localItems.length !== 1 ? "s" : ""}`}
-                size="small"
-                variant="outlined"
-                sx={{ fontWeight: 700, fontSize: "0.72rem" }}
-              />
-              <Chip
                 label={`${myItems.length} Posted`}
                 size="small"
                 variant="outlined"
@@ -255,7 +223,7 @@ const Account = () => {
             </Typography>
           </Box>
 
-          {!povLoading && myItems.length === 0 ? (
+          {myItems.length === 0 ? (
             <Box
               sx={{
                 display: "flex",
@@ -263,9 +231,7 @@ const Account = () => {
                 alignItems: "center",
                 justifyContent: "center",
                 minHeight: 280,
-                bgcolor: isDark
-                  ? "rgba(255,255,255,0.02)"
-                  : "rgba(0,0,0,0.02)",
+                bgcolor: isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.02)",
                 borderRadius: 4,
                 border: "2px dashed",
                 borderColor: "divider",
@@ -273,9 +239,6 @@ const Account = () => {
                 p: 4,
               }}
             >
-              <CloudUploadRoundedIcon
-                sx={{ fontSize: 44, mb: 1.5, color: alpha(primary, 0.35) }}
-              />
               <Typography
                 variant="h6"
                 fontWeight={700}
@@ -326,7 +289,7 @@ const Account = () => {
           ) : (
             <PovList
               povs={myItems}
-              loading={povLoading}
+              loading={loading}
               onEdit={handleMyEdit}
               onDelete={handleMyDelete}
               totalPages={myPages}
@@ -367,7 +330,6 @@ const Account = () => {
         open={povDialogOpen}
         onClose={() => setPovDialogOpen(false)}
         povToEdit={editingPov}
-        isLocal={isLocalEdit}
       />
     </Box>
   );

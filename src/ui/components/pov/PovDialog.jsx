@@ -6,28 +6,15 @@ import {
   Box,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/CloseRounded";
-import { usePov } from "../../../hooks/usePov";
 import PovForm from "./PovForm";
 import { useAccount } from "../../../hooks/useAccount";
 
-export const PovDialog = ({
-  open,
-  onClose,
-  povToEdit = null,
-  isLocal = false,
-}) => {
+export const PovDialog = ({ open, onClose, povToEdit = null }) => {
   const theme = useTheme();
-  const {
-    createPov,
-    createPovLocal,
-    updatePov,
-    updatePovLocal,
-    deletePovLocal,
-    loading,
-  } = usePov({});
-  const { account } = useAccount();
 
-  const handleSubmit = async (formData, isServerPost = true) => {
+  const { account, createPov, updatePov, loading } = useAccount();
+
+  const handleSubmit = async (formData) => {
     let userData;
     if (povToEdit) {
       userData = {
@@ -37,30 +24,15 @@ export const PovDialog = ({
     } else {
       userData = {
         ...formData,
-        author: {
-          id: await account?.id,
-          name: await account?.name,
-          displayPicture: await account?.displayPicture,
-        },
+        author: await account?.id,
       };
     }
 
     try {
-      if (isServerPost) {
-        if (povToEdit && !isLocal) {
-          await updatePov(povToEdit.id, userData);
-        } else {
-          await createPov(userData);
-          if (isLocal && povToEdit?.id) {
-            deletePovLocal(povToEdit.id);
-          }
-        }
+      if (povToEdit) {
+        await updatePov(povToEdit.id, userData);
       } else {
-        if (povToEdit && isLocal) {
-          updatePovLocal(povToEdit.id, userData);
-        } else {
-          createPovLocal(userData);
-        }
+        await createPov(userData);
       }
       onClose();
     } catch (err) {
@@ -97,7 +69,7 @@ export const PovDialog = ({
 
       <DialogContent sx={{ p: 0 }}>
         <PovForm
-          pov={povToEdit ? { ...povToEdit, isLocal } : null}
+          pov={povToEdit ? { ...povToEdit } : null}
           onSubmit={handleSubmit}
           onCancel={onClose}
           loading={loading}

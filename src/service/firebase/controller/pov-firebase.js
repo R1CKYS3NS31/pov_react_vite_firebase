@@ -56,6 +56,7 @@ export const getPoVsPublishedFirebase = async ({ page = 0, size = 12 } = {}) => 
   return await loadDocsDataWhere(collectionName, page, size, [
     {
       field: "published",
+      operator: "==",
       value: true,
     }
   ])
@@ -79,6 +80,7 @@ export const searchPoVsByTitleFirebase = async (title, { page = 0, size = 12 } =
   return await loadDocsDataWhere(collectionName, page, size, [
     {
       field: "title",
+      operator: "array-contains",
       value: title,
     }
   ])
@@ -102,6 +104,7 @@ export const getMyPoVsFirebase = async (authorId, { page = 0, size = 12 } = {}) 
   return await loadDocsDataWhere(collectionName, page, size, [
     {
       field: "author",
+      operator: "==",
       value: authorId,
     }
   ])
@@ -125,10 +128,12 @@ export const getPoVsByAuthorFirebase = async (authorId, { page = 0, size = 12 } 
   return await loadDocsDataWhere(collectionName, page, size,  [
     {
       field: "author",
+      operator: "==",
       value: authorId,
     },
     {
       field: "published",
+      operator: "==",
       value: true,
     }
   ])

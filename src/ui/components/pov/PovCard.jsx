@@ -131,14 +131,14 @@ const PovCard = ({
                       "&:hover": { color: "primary.main" },
                     }}
                   >
-                    {pov?.author?.name?.full}
+                    {pov?.author?.name?.full || pov?.author?.displayName }
                   </Typography>
                   <Typography
                     variant="caption"
                     color="text.secondary"
                     sx={{ ml: 1, fontWeight: 500 }}
                   >
-                    • {new Date(pov?.createdAt).toLocaleString()}
+                    • {pov?.createdAt?.toDate().toLocaleString()}
                   </Typography>
                 </Box>
 

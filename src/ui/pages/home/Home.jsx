@@ -15,7 +15,6 @@ import {
 import { useNavigate } from "react-router-dom";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import AddIcon from "@mui/icons-material/Add";
-import ThemeToggleFab from "../../components/fab/ThemeToggleFab";
 import PovSearchBar from "../../components/pov/PovSearchBar";
 import PovList from "../../components/pov/PovList";
 import { usePov } from "../../../hooks/usePov";
@@ -50,6 +49,10 @@ const Home = () => {
     page,
     size: 20,
   });
+
+  console.log("allPovs", allPovs);
+  console.log("searchedAllPovs", searchedAllPovs);
+  // console.log("loading", loading);
 
   const displayPovs  = searchQuery ? searchedAllPovs : allPovs;
   const povItems     = displayPovs?.content  ?? [];
@@ -159,9 +162,9 @@ const Home = () => {
           <Stack
             direction="row"
             spacing={2}
-            justifyContent="center"
-            flexWrap="wrap"
-            useFlexGap
+            sx={{
+              justifyContent: "center",
+            }}
           >
             <Button
               id="hero-cta-share"
