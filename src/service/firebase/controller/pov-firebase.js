@@ -13,7 +13,7 @@ const collectionName = "povs";
 /**
  * Save a new PoV and populate author.
  */
-export const savePoVFirebase =async (pov = {}) => {
+export const savePoVFirebase = async (pov = {}) => {
   const { title, description, points, author } = pov;
   const povData = {
     title: title || "",
@@ -24,7 +24,7 @@ export const savePoVFirebase =async (pov = {}) => {
   };
 
   return await saveDocData(collectionName, "", povData)
-    .then(async(snapshot) => await getPoVFirebase(snapshot.id))
+    .then(async (snapshot) => await getPoVFirebase(snapshot.id))
     .catch((error) => {
       console.warn(`Failed to save PoV: `, error);
       throw error;
@@ -52,7 +52,7 @@ export const getPoVsFirebase = async () => {
 /**
  * Get published PoVs with populated authors.
  */
-export const getPoVsPublishedFirebase =async () => {
+export const getPoVsPublishedFirebase = async () => {
   return await loadDocsDataWhere(collectionName, 12, {
     field: "published",
     value: true,
@@ -73,12 +73,12 @@ export const getPoVsPublishedFirebase =async () => {
 /**
  * Search PoVs by title.
  */
-export const searchPoVsByTitleFirebase = async(title) => {
+export const searchPoVsByTitleFirebase = async (title) => {
   return await loadDocsDataWhere(collectionName, 12, {
     field: "title",
     value: title,
   })
-    .then(async(snapshot) => {
+    .then(async (snapshot) => {
       const populatePromises = snapshot.docs.map((doc) => povPopulate(doc));
       return await Promise.all(populatePromises).then((populatedDocs) => ({
         ...snapshot,
@@ -99,7 +99,7 @@ export const getPoVsByAuthorFirebase = async (authorId) => {
     field: "author",
     value: authorId,
   })
-    .then(async(snapshot) => {
+    .then(async (snapshot) => {
       const populatePromises = snapshot.docs.map((doc) => povPopulate(doc));
       return await Promise.all(populatePromises).then((populatedDocs) => ({
         ...snapshot,
@@ -140,17 +140,16 @@ export const updatePoVFirebase = async (povId, pov) => {
  * Delete PoV.
  */
 export const deletePoVFirebase = async (povId) => {
-  return await deleteDocData(collectionName, povId)
-    .catch((error) => {
-      console.warn(`Failed to delete PoV: `, error);
-      throw error;
-    });
+  return await deleteDocData(collectionName, povId).catch((error) => {
+    console.warn(`Failed to delete PoV: `, error);
+    throw error;
+  });
 };
 
 /**
  * Helper to populate PoV author.
  */
-const povPopulate = async(povData) => {
+const povPopulate = async (povData) => {
   if (!povData?.author) {
     return await Promise.resolve({
       ...povData,

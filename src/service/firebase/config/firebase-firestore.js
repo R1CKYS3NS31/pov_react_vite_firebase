@@ -21,12 +21,16 @@ const firestore = getFirestore(firebaseApp);
 /**
  * Save data to a collection.
  */
-export const saveDocData = async (collectionName, pathSegment = "", docData) => {
+export const saveDocData = async (
+  collectionName,
+  pathSegment = "",
+  docData,
+) => {
   const colRef = pathSegment
     ? collection(firestore, collectionName, pathSegment)
     : collection(firestore, collectionName);
 
-  return  await addDoc(colRef, {
+  return await addDoc(colRef, {
     ...docData,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -47,7 +51,7 @@ export const loadDocsData = async (collectionName, limitNo = 12) => {
   const colRef = collection(firestore, collectionName);
   const q = query(colRef, limit(limitNo));
 
-  return  await getDocs(q)
+  return await getDocs(q)
     .then((snapshot) => ({
       size: snapshot.size,
       empty: snapshot.empty,
@@ -65,7 +69,11 @@ export const loadDocsData = async (collectionName, limitNo = 12) => {
 /**
  * Load a single document by ID.
  */
-export const loadDocDataById = async (collectionName, docId, ...pathSegments) => {
+export const loadDocDataById = async (
+  collectionName,
+  docId,
+  ...pathSegments
+) => {
   const docRef = doc(firestore, collectionName, docId, ...pathSegments);
 
   return await getDoc(docRef)

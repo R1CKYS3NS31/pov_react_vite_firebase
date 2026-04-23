@@ -1,4 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, useEffect } from 'react';
+
+const NOTIFICATION_EVENT = "pov-notification";
 
 export const useNotificationHandler = () => {  
   const [notification, setNotification] = useState({
@@ -8,8 +10,21 @@ export const useNotificationHandler = () => {
     isAuthError: false,
   });
 
+  useEffect(() => {
+    const handleNotification = (event) => {
+      setNotification(event.detail);
+    };
+
+    window.addEventListener(NOTIFICATION_EVENT, handleNotification);
+    return () => window.removeEventListener(NOTIFICATION_EVENT, handleNotification);
+  }, []);
+
+  const dispatchNotification = (newNotification) => {
+    window.dispatchEvent(new CustomEvent(NOTIFICATION_EVENT, { detail: newNotification }));
+  };
+
   const notify = useCallback((message, severity = 'info', isAuthError = false) => {
-    setNotification({
+    dispatchNotification({
       open: true,
       message,
       severity,
@@ -18,7 +33,12 @@ export const useNotificationHandler = () => {
   }, []);
 
   const closeNotification = useCallback(() => {
-    setNotification((prev) => ({ ...prev, open: false }));
+    dispatchNotification({
+      open: false,
+      message: '',
+      severity: 'info',
+      isAuthError: false,
+    });
   }, []); 
   
   const handleApiError = useCallback((err, customFallbackMessage = null) => {
@@ -75,4 +95,5 @@ export const useNotificationHandler = () => {
     closeNotification,
   }), [notification, notify, handleApiError, closeNotification]);
 };
+
 
