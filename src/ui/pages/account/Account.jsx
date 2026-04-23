@@ -241,264 +241,97 @@ const Account = () => {
           </Paper>
         </Grid>
         <Grid size={{ xs: 12, md: 8, lg: 9 }}>
-          <Stack
-            direction="row"
+          <Box
             sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
               mb: 3,
-              borderRadius: 3,
-              bgcolor: isDark
-                ? alpha(theme.palette.background.paper, 0.6)
-                : alpha(theme.palette.background.paper, 0.8),
-              backdropFilter: "blur(12px)",
-              border: "1px solid",
-              borderColor: "divider",
               px: 1,
-              py: 0.5,
             }}
-          > 
-            <Tabs
-              variant="fullWidth"
-              value={activeTab}
-              onChange={handleTabChange}
+          >
+            <Typography variant="h6" fontWeight={800} color="text.primary">
+              Your Perspectives
+            </Typography>
+          </Box>
+
+          {!povLoading && myItems.length === 0 ? (
+            <Box
               sx={{
-                width: "100%",
-                "& .MuiTabs-indicator": {
-                  height: 3,
-                  borderRadius: "3px 3px 0 0",
-                  background: `linear-gradient(90deg, ${primary}, ${secondary})`,
-                },
-                "& .MuiTab-root": {
-                  minHeight: 44,
-                  fontWeight: 700,
-                  textTransform: "none",
-                  fontSize: "0.875rem",
-                  letterSpacing: 0.2,
-                  gap: 0.75,
-                  transition: "color 0.2s",
-                },
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                minHeight: 280,
+                bgcolor: isDark
+                  ? "rgba(255,255,255,0.02)"
+                  : "rgba(0,0,0,0.02)",
+                borderRadius: 4,
+                border: "2px dashed",
+                borderColor: "divider",
+                textAlign: "center",
+                p: 4,
               }}
             >
-              <Tab
-                id="account-tab-local"
-                aria-controls="account-tabpanel-local"
-                icon={<FolderRoundedIcon sx={{ fontSize: 17 }} />}
-                iconPosition="start"
-                label={
-                  <Stack direction="row" alignItems="center" spacing={0.75}>
-                    <span>Local Drafts</span>
-                    {localItems.length > 0 && (
-                      <Chip
-                        label={localItems.length}
-                        size="small"
-                        sx={{
-                          height: 18,
-                          fontSize: "0.68rem",
-                          fontWeight: 800,
-                          bgcolor:
-                            activeTab === 0
-                              ? alpha(primary, 0.15)
-                              : "transparent",
-                          color:
-                            activeTab === 0 ? "primary.main" : "text.secondary",
-                          border: "1px solid",
-                          borderColor:
-                            activeTab === 0
-                              ? alpha(primary, 0.3)
-                              : "transparent",
-                        }}
-                      />
-                    )}
-                  </Stack>
-                }
+              <CloudUploadRoundedIcon
+                sx={{ fontSize: 44, mb: 1.5, color: alpha(primary, 0.35) }}
               />
-              <Tab
-                id="account-tab-posted"
-                aria-controls="account-tabpanel-posted"
-                icon={<CloudUploadRoundedIcon sx={{ fontSize: 17 }} />}
-                iconPosition="start"
-                label={
-                  <Stack direction="row" alignItems="center" spacing={0.75}>
-                    <span>My POVs</span>
-                    {myItems.length > 0 && (
-                      <Chip
-                        label={myItems.length}
-                        size="small"
-                        sx={{
-                          height: 18,
-                          fontSize: "0.68rem",
-                          fontWeight: 800,
-                          bgcolor:
-                            activeTab === 1
-                              ? alpha(primary, 0.15)
-                              : "transparent",
-                          color:
-                            activeTab === 1 ? "primary.main" : "text.secondary",
-                          border: "1px solid",
-                          borderColor:
-                            activeTab === 1
-                              ? alpha(primary, 0.3)
-                              : "transparent",
-                        }}
-                      />
-                    )}
-                  </Stack>
-                }
-              />
-            </Tabs>
-          </Stack>
-
-          {activeTab === 0 && (
-            <Box
-              id="account-tabpanel-local"
-              role="tabpanel"
-              aria-labelledby="account-tab-local"
-              sx={{ pt: 1 }}
-            >
-              {!povLoading && localItems.length === 0 ? (
-                <Box
+              <Typography
+                variant="h6"
+                fontWeight={700}
+                color="text.secondary"
+                gutterBottom
+              >
+                {isAuthenticated
+                  ? "No posted perspectives yet"
+                  : "Not signed in"}
+              </Typography>
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ mb: 3, opacity: 0.75 }}
+              >
+                {isAuthenticated
+                  ? "Post your first PoV and let the world see your perspective."
+                  : "Sign in to post and manage your perspectives."}
+              </Typography>
+              {isAuthenticated ? (
+                <Button
+                  id="btn-post-first"
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                  onClick={handleCreateNew}
                   sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    minHeight: 280,
-                    bgcolor: isDark
-                      ? "rgba(255,255,255,0.02)"
-                      : "rgba(0,0,0,0.02)",
-                    borderRadius: 4,
-                    border: "2px dashed",
-                    borderColor: "divider",
-                    textAlign: "center",
-                    p: 4,
+                    borderRadius: 2.5,
+                    fontWeight: 700,
+                    background: `linear-gradient(135deg, ${primary} 0%, ${secondary} 100%)`,
+                    boxShadow: `0 6px 20px -4px ${alpha(primary, 0.5)}`,
                   }}
                 >
-                  <FolderRoundedIcon
-                    sx={{ fontSize: 44, mb: 1.5, color: alpha(primary, 0.35) }}
-                  />
-                  <Typography
-                    variant="h6"
-                    fontWeight={700}
-                    color="text.secondary"
-                    gutterBottom
-                  >
-                    No local drafts yet
-                  </Typography>
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ mb: 3, opacity: 0.75 }}
-                  >
-                    Create a perspective offline — it stays here until
-                    you&apos;re ready to post.
-                  </Typography>
-                  <Button
-                    id="btn-create-draft"
-                    variant="outlined"
-                    startIcon={<AddIcon />}
-                    onClick={handleCreateNew}
-                    sx={{ borderRadius: 2.5, fontWeight: 700 }}
-                  >
-                    Create Draft
-                  </Button>
-                </Box>
+                  Post Your First PoV
+                </Button>
               ) : (
-                <PovList
-                  povs={localItems}
-                  loading={povLoading}
-                  onEdit={handleLocalEdit}
-                  onDelete={handleLocalDelete}
-                  totalPages={localPages}
-                  emptyMessage="No local drafts yet."
-                />
-              )}
-            </Box>
-          )}
-
-          {activeTab === 1 && (
-            <Box
-              id="account-tabpanel-posted"
-              role="tabpanel"
-              aria-labelledby="account-tab-posted"
-              sx={{ pt: 1 }}
-            >
-              {!povLoading && myItems.length === 0 ? (
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    minHeight: 280,
-                    bgcolor: isDark
-                      ? "rgba(255,255,255,0.02)"
-                      : "rgba(0,0,0,0.02)",
-                    borderRadius: 4,
-                    border: "2px dashed",
-                    borderColor: "divider",
-                    textAlign: "center",
-                    p: 4,
-                  }}
+                <Button
+                  id="btn-sign-in-posted"
+                  component={Link}
+                  to="/signin"
+                  variant="outlined"
+                  startIcon={<LoginIcon />}
+                  sx={{ borderRadius: 2.5, fontWeight: 700 }}
                 >
-                  <CloudUploadRoundedIcon
-                    sx={{ fontSize: 44, mb: 1.5, color: alpha(primary, 0.35) }}
-                  />
-                  <Typography
-                    variant="h6"
-                    fontWeight={700}
-                    color="text.secondary"
-                    gutterBottom
-                  >
-                    {isAuthenticated
-                      ? "No posted perspectives yet"
-                      : "Not signed in"}
-                  </Typography>
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ mb: 3, opacity: 0.75 }}
-                  >
-                    {isAuthenticated
-                      ? "Post your first PoV and let the world see your perspective."
-                      : "Sign in to post and manage your perspectives."}
-                  </Typography>
-                  {isAuthenticated ? (
-                    <Button
-                      id="btn-post-first"
-                      variant="contained"
-                      startIcon={<AddIcon />}
-                      onClick={handleCreateNew}
-                      sx={{
-                        borderRadius: 2.5,
-                        fontWeight: 700,
-                        background: `linear-gradient(135deg, ${primary} 0%, ${secondary} 100%)`,
-                        boxShadow: `0 6px 20px -4px ${alpha(primary, 0.5)}`,
-                      }}
-                    >
-                      Post Your First PoV
-                    </Button>
-                  ) : (
-                    <Button
-                      id="btn-sign-in-posted"
-                      variant="outlined"
-                      startIcon={<LoginIcon />}
-                      onClick={handleSignIn}
-                      sx={{ borderRadius: 2.5, fontWeight: 700 }}
-                    >
-                      Sign In
-                    </Button>
-                  )}
-                </Box>
-              ) : (
-                <PovList
-                  povs={myItems}
-                  loading={povLoading}
-                  onEdit={handleMyEdit}
-                  onDelete={handleMyDelete}
-                  totalPages={myPages}
-                  emptyMessage="No posted perspectives yet."
-                />
+                  Sign In
+                </Button>
               )}
             </Box>
+          ) : (
+            <PovList
+              povs={myItems}
+              loading={povLoading}
+              onEdit={handleMyEdit}
+              onDelete={handleMyDelete}
+              totalPages={myPages}
+              emptyMessage="No posted perspectives yet."
+            />
           )}
         </Grid>
       </Grid>

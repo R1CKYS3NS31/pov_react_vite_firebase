@@ -7,15 +7,12 @@ import {
   getDocs,
   getFirestore,
   limit,
-  // orderBy,
   query,
   serverTimestamp,
   setDoc,
   updateDoc,
   where,
   getCountFromServer,
-  orderBy,
-  startAfter,
 } from "firebase/firestore";
 import { firebaseApp } from "./firebase-config";
 
@@ -118,10 +115,11 @@ export const loadDocsDataWhere = async (
   collectionName,
   page = 0,
   size = 12,
-  filter = { field: "", value: "" },
+  filters = [{ field: "", operator: "==", value: "" }],
 ) => {
   const colRef = collection(firestore, collectionName);
-  const qBase = query(colRef, where(filter.field, "==", filter.value));
+  const filterQuery = filters.map(({ field, operator, value }) => where(field, operator, value));
+  const qBase = query(colRef, ...filterQuery);
 
   // Get total count for the filtered query
   const snapshotCount = await getCountFromServer(qBase);
@@ -130,7 +128,7 @@ export const loadDocsDataWhere = async (
 
   // Fetch documents up to the requested page
   const fetchLimit = (page + 1) * size;
-  const qLimit = query(colRef, where(filter.field, "==", filter.value), limit(fetchLimit));
+  const qLimit = query(colRef, ...filterQuery, limit(fetchLimit));
 
   return await getDocs(qLimit)
     .then((snapshot) => {

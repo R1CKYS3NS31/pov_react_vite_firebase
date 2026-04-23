@@ -51,7 +51,6 @@ const Home = () => {
     size: 20,
   });
 
-  /* When searching, use searchedAllPovs; otherwise use the regular feed */
   const displayPovs  = searchQuery ? searchedAllPovs : allPovs;
   const povItems     = displayPovs?.content  ?? [];
   const totalPages   = displayPovs?.totalPages ?? 1;
@@ -74,7 +73,6 @@ const Home = () => {
             animation: `${fadeSlideUp} 0.5s ease both`,
           }}
         >
-          {/* Badge */}
           <Chip
             icon={<AutoAwesomeIcon sx={{ fontSize: "0.82rem !important" }} />}
             label="Perspectives, unfiltered"
@@ -94,7 +92,6 @@ const Home = () => {
             }}
           />
 
-          {/* Headline */}
           <Typography
             component="h1"
             sx={{
@@ -131,7 +128,6 @@ const Home = () => {
 
             <br />
 
-            {/* "Perspectives" — static gradient */}
             <Box
               component="span"
               sx={{
@@ -144,7 +140,6 @@ const Home = () => {
             </Box>
           </Typography>
 
-          {/* Sub-headline */}
           <Typography
             variant="h6"
             sx={{
@@ -161,7 +156,6 @@ const Home = () => {
             unbiased viewpoints from around the globe.
           </Typography>
 
-          {/* CTA buttons */}
           <Stack
             direction="row"
             spacing={2}
@@ -220,12 +214,10 @@ const Home = () => {
           </Stack>
         </Box>
 
-        {/* ══════════════ SEARCH ══════════════ */}
         <Box sx={{ animation: `${fadeSlideUp} 0.6s ease both` }}>
           <PovSearchBar searchQuery={searchQuery} setSearchQuery={handleSearch} />
         </Box>
 
-        {/* ══════════════ PUBLIC FEED (read-only) ══════════════ */}
         <Box sx={{ animation: `${fadeSlideUp} 0.7s ease both` }}>
           <PovList
             povs={povItems}
@@ -241,9 +233,7 @@ const Home = () => {
           />
         </Box>
       </Box>
-
-      {/* ══════════════ FABs ══════════════ */}
-      {/* Share PoV → navigates to Account */}
+      
       <Zoom in unmountOnExit>
         <Tooltip title="Share your perspective" placement="left" arrow>
           <Fab
@@ -269,9 +259,6 @@ const Home = () => {
           </Fab>
         </Tooltip>
       </Zoom>
-
-      {/* Theme toggle */}
-      <ThemeToggleFab />
     </>
   );
 };

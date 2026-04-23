@@ -53,10 +53,12 @@ export const getPoVsFirebase = async ({ page = 0, size = 12 } = {}) => {
  * Get published PoVs with populated authors.
  */
 export const getPoVsPublishedFirebase = async ({ page = 0, size = 12 } = {}) => {
-  return await loadDocsDataWhere(collectionName, page, size, {
-    field: "published",
-    value: true,
-  })
+  return await loadDocsDataWhere(collectionName, page, size, [
+    {
+      field: "published",
+      value: true,
+    }
+  ])
     .then(async (snapshot) => {
       const populatePromises = snapshot.content.map((doc) => povPopulate(doc));
       return await Promise.all(populatePromises).then((populatedDocs) => ({
@@ -74,10 +76,12 @@ export const getPoVsPublishedFirebase = async ({ page = 0, size = 12 } = {}) => 
  * Search PoVs by title.
  */
 export const searchPoVsByTitleFirebase = async (title, { page = 0, size = 12 } = {}) => {
-  return await loadDocsDataWhere(collectionName, page, size, {
-    field: "title",
-    value: title,
-  })
+  return await loadDocsDataWhere(collectionName, page, size, [
+    {
+      field: "title",
+      value: title,
+    }
+  ])
     .then(async (snapshot) => {
       const populatePromises = snapshot.content.map((doc) => povPopulate(doc));
       return await Promise.all(populatePromises).then((populatedDocs) => ({
@@ -92,13 +96,42 @@ export const searchPoVsByTitleFirebase = async (title, { page = 0, size = 12 } =
 };
 
 /**
+ * Get my PoVs (published or not).
+ */
+export const getPoVsMyFirebase = async (authorId, { page = 0, size = 12 } = {}) => {
+  return await loadDocsDataWhere(collectionName, page, size, [
+    {
+      field: "author",
+      value: authorId,
+    }
+  ])
+    .then(async (snapshot) => {
+      const populatePromises = snapshot.content.map((doc) => povPopulate(doc));
+      return await Promise.all(populatePromises).then((populatedDocs) => ({
+        ...snapshot,
+        content: populatedDocs,
+      }));
+    })
+    .catch((error) => {
+      console.warn(`Failed to get my PoVs: `, error);
+      throw error;
+    });
+};
+
+/**
  * Get PoVs by author.
  */
 export const getPoVsByAuthorFirebase = async (authorId, { page = 0, size = 12 } = {}) => {
-  return await loadDocsDataWhere(collectionName, page, size, {
-    field: "author",
-    value: authorId,
-  })
+  return await loadDocsDataWhere(collectionName, page, size,  [
+    {
+      field: "author",
+      value: authorId,
+    },
+    {
+      field: "published",
+      value: true,
+    }
+  ])
     .then(async (snapshot) => {
       const populatePromises = snapshot.content.map((doc) => povPopulate(doc));
       return await Promise.all(populatePromises).then((populatedDocs) => ({

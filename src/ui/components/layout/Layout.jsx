@@ -15,6 +15,7 @@ import LoginIcon from "@mui/icons-material/Login";
 import { Link, Outlet } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../../../hooks/useAuth";
+import ThemeToggleFab from "../fab/ThemeToggleFab";
 
 const Layout = () => {
   const [anchorEl, setAnchorEl] = useState(null);
@@ -201,6 +202,7 @@ const Layout = () => {
 
       <Grid size={{xs: 12}} sx={{ pt: 8, px: {xs: 2, md: 2.5}}}>
         <Outlet />
+        <ThemeToggleFab />
       </Grid>
     </Grid>
   );
