@@ -7,6 +7,7 @@ import {
   signInWithGoogleAuth,
   signOutFirebaseUser,
 } from "../service/firebase/config/firebase-auth";
+import { setUserFirebase } from "../service/firebase/firestore/pov.firestore";
 
 export const useAuth = () => {
   const [user, setUser] = useState(null);
@@ -30,17 +31,32 @@ export const useAuth = () => {
   const isAuthenticated = useCallback(() => !!user, [user]);
 
   const handleSignUp = useCallback(
-    (email, password, displayName, displayPicture) => {
+    async (email, password, displayName, displayPicture) => {
       setAuthLoading(true);
-      return signUpUserWithEmailAndPassword(
+      return await signUpUserWithEmailAndPassword(
         email,
         password,
         displayName,
         displayPicture,
       )
-        .then((user) => {
-          notify("Account created and signed in successfully!", "success");
-          return user;
+        .then(async (user) => {
+          // save user in firestore database when created
+          await setUserFirebase({
+            uid: user.uid,
+            email: user.email,
+            displayName: user.displayName,
+            displayPicture: user.displayPicture,
+            name: {
+              first: user.displayName?.split(" ")[0] || "",
+              last: user.displayName?.split(" ").slice(1).join(" ") || "",
+            },
+          })
+            .then((userFirestore) => {
+              notify("Account created and signed in successfully!", "success");
+              return userFirestore;
+            })
+            .catch(handleApiError)
+            .finally(() => setAuthLoading(false));
         })
         .catch(handleApiError)
         .finally(() => setAuthLoading(false));
@@ -65,8 +81,27 @@ export const useAuth = () => {
   const handleGoogleSignIn = useCallback(() => {
     setAuthLoading(true);
     return signInWithGoogleAuth()
-      .then((user) => {
-        notify("Signed in with Google successfully!", "success");
+      .then(async ({ user, isNewUser }) => {
+        // save user in firestore database when created
+        if (isNewUser) {
+          await setUserFirebase({
+            uid: user.uid,
+            email: user.email,
+            displayName: user.displayName,
+            displayPicture: user.displayPicture,
+            name: {
+              first: user.displayName?.split(" ")[0] || "",
+              last: user.displayName?.split(" ").slice(1).join(" ") || "",
+            },
+          })
+            .then((userFirestore) => {
+              notify("Account created and signed in successfully!", "success");
+              return userFirestore;
+            })
+            .catch(handleApiError)
+            .finally(() => setAuthLoading(false));
+        }
+        notify("Signed in successfully!", "success");
         return user;
       })
       .catch(handleApiError)

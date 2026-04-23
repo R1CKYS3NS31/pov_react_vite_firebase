@@ -128,6 +128,8 @@ const Account = () => {
                 {!account?.displayPicture &&
                   (account?.name?.first?.[0] ?? <PersonOutlineIcon />)}
               </Avatar>
+              {
+                isAuthenticated && (
               <Tooltip title="Edit profile" arrow>
                 <IconButton
                   id="btn-edit-profile"
@@ -149,6 +151,8 @@ const Account = () => {
                   <EditIcon fontSize="small" color="primary" />
                 </IconButton>
               </Tooltip>
+              )
+              }
             </Box>
             <Typography variant="h5" sx={{ fontWeight: 800, mb: 0.5 }}>
               {account?.name?.full ||

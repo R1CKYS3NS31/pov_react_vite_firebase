@@ -2,6 +2,7 @@ import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
   deleteUser,
+  getAdditionalUserInfo,
   getAuth,
   sendEmailVerification,
   sendPasswordResetEmail,
@@ -22,7 +23,11 @@ auth.useDeviceLanguage();
  */
 export const signInWithGoogleAuth = async () => {
   const provider = new GoogleAuthProvider();
-  return await signInWithPopup(auth, provider).then((result) => result.user);
+  await signInWithPopup(auth, provider)
+    .then((result) => {
+      const { isNewUser } = getAdditionalUserInfo(result);
+      return { user: result.user, isNewUser };
+    });
 };
 
 /**
