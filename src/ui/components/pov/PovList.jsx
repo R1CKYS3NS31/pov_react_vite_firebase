@@ -7,6 +7,7 @@ const PovList = memo(({
   loading = false,
   onDelete,
   onEdit,
+  onPublish,
   likedPovIds = [],
   currentPage = 0,
   totalPages = 1,
@@ -80,8 +81,9 @@ const PovList = memo(({
             pov={pov}
             onDelete={onDelete}
             onEdit={onEdit}
+            onPublish={onPublish}
             isLiked={likedPovIds.includes(pov.id)}
-            showActions={!!(onDelete || onEdit)}
+            showActions={!!(onDelete || onEdit || onPublish)}
           />
         ))}
       </Stack>

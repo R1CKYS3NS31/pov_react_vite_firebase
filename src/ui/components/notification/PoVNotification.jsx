@@ -32,10 +32,10 @@ export const PoVNotification = () => {
       onClose={handleClose}
       slots={{ transition: Slide }}
       slotProps={{ transition: { direction: "up" } }}
-      anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+      anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
       sx={{
         bottom: { xs: 32, sm: 24 },
-        right: { xs: 16, sm: 24 },
+        left: { xs: 16, sm: 24 },
       }}
     >
       <Alert

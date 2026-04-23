@@ -34,7 +34,7 @@ const Account = () => {
     theme.palette.secondary?.main ?? theme.palette.primary.light;
 
   const { isAuthenticated, handleSignOut } = useAuth();
-  const { account, deleteAccount, updateAccount, myPoVs, deletePov, loading } =
+  const { account, deleteAccount, updateAccount, myPoVs, deletePov, updatePov, loading } =
     useAccount();
 
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -64,6 +64,9 @@ const Account = () => {
 
   const handleMyDelete = (id) => deletePov(id);
   const handleMyEdit = (pov) => handleEditPov(pov);
+  const handlePublish = (pov) => {
+    updatePov(pov.id, { published: !pov.published });
+  };
 
   return (
     <Box
@@ -290,6 +293,7 @@ const Account = () => {
             <PovList
               povs={myItems}
               loading={loading}
+              onPublish={handlePublish}
               onEdit={handleMyEdit}
               onDelete={handleMyDelete}
               totalPages={myPages}

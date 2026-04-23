@@ -20,13 +20,15 @@ import EditIcon from "@mui/icons-material/Edit";
 import ShareIcon from "@mui/icons-material/Share";
 import { alpha } from "@mui/material";
 import SharePovModal from "./SharePovModal";
-
+import PublicRoundedIcon from "@mui/icons-material/PublicRounded";
+import PublicOffRoundedIcon from "@mui/icons-material/PublicOffRounded";
 import { useAccount } from "../../../hooks/useAccount";
 
 const PovCard = ({
   pov,
   onDelete,
   onEdit,
+  onPublish,
   showActions = true,
   isLoading = false,
 }) => {
@@ -161,6 +163,25 @@ const PovCard = ({
                       <ShareIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
+                   {onPublish && (
+                    <Tooltip title={pov.published ? "Unpublish POV" : "Publish POV"}>
+                      <IconButton
+                        size="small"
+                        color="primary"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onPublish(pov);
+                        }}
+                        disabled={isLoading}
+                        sx={{
+                          opacity: 0.6,
+                          "&:hover": { opacity: 1, bgcolor: "action.hover" },
+                        }}
+                      >
+                        {pov.published ? <PublicRoundedIcon fontSize="small" /> : <PublicOffRoundedIcon fontSize="small" />}
+                      </IconButton>
+                    </Tooltip>
+                  )}
                   {onEdit && (
                     <Tooltip title="Edit POV">
                       <IconButton

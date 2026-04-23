@@ -74,7 +74,7 @@ export const getPoVsPublishedFirebase = async ({ page = 0, size = 12 } = {}) => 
 };
 
 /**
- * Search PoVs by title.
+ * Search published PoVs by title.
  */
 export const searchPoVsByTitleFirebase = async (title, { page = 0, size = 12 } = {}) => {
   return await loadDocsDataWhere(collectionName, page, size, [
@@ -87,7 +87,12 @@ export const searchPoVsByTitleFirebase = async (title, { page = 0, size = 12 } =
     //   field: "title",
     //   operator: "<=",
     //   value: title + "\uf8ff",
-    // }
+    // },
+    {
+      field: "published",
+      operator: "==",
+      value: true,
+    }
   ])
     .then(async (snapshot) => {
       const populatePromises = snapshot.content.map((doc) => povPopulate(doc));
