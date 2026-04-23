@@ -7,7 +7,7 @@ import {
   getDocs,
   getFirestore,
   limit,
-  orderBy,
+  // orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -21,12 +21,12 @@ const firestore = getFirestore(firebaseApp);
 /**
  * Save data to a collection.
  */
-export const saveDocData = (collectionName, pathSegment = "", docData) => {
+export const saveDocData = async (collectionName, pathSegment = "", docData) => {
   const colRef = pathSegment
     ? collection(firestore, collectionName, pathSegment)
     : collection(firestore, collectionName);
 
-  return addDoc(colRef, {
+  return  await addDoc(colRef, {
     ...docData,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -43,11 +43,11 @@ export const saveDocData = (collectionName, pathSegment = "", docData) => {
 /**
  * Load documents from a collection with limit and optional filters.
  */
-export const loadDocsData = (collectionName, limitNo = 12) => {
+export const loadDocsData = async (collectionName, limitNo = 12) => {
   const colRef = collection(firestore, collectionName);
   const q = query(colRef, limit(limitNo));
 
-  return getDocs(q)
+  return  await getDocs(q)
     .then((snapshot) => ({
       size: snapshot.size,
       empty: snapshot.empty,
@@ -65,10 +65,10 @@ export const loadDocsData = (collectionName, limitNo = 12) => {
 /**
  * Load a single document by ID.
  */
-export const loadDocDataById = (collectionName, docId, ...pathSegments) => {
+export const loadDocDataById = async (collectionName, docId, ...pathSegments) => {
   const docRef = doc(firestore, collectionName, docId, ...pathSegments);
 
-  return getDoc(docRef)
+  return await getDoc(docRef)
     .then((docSnap) => ({
       id: docSnap.id,
       exists: docSnap.exists(),
@@ -82,7 +82,7 @@ export const loadDocDataById = (collectionName, docId, ...pathSegments) => {
 /**
  * Load documents with a simple WHERE filter.
  */
-export const loadDocsDataWhere = (
+export const loadDocsDataWhere = async (
   collectionName,
   limitNo = 12,
   filter = { field: "", value: "" },
@@ -94,7 +94,7 @@ export const loadDocsDataWhere = (
     limit(limitNo),
   );
 
-  return getDocs(q)
+  return await getDocs(q)
     .then((snapshot) => ({
       size: snapshot.size,
       empty: snapshot.empty,
@@ -112,7 +112,7 @@ export const loadDocsDataWhere = (
 /**
  * Set (overwrite/merge) a document by ID.
  */
-export const setDocData = (
+export const setDocData = async (
   collectionName,
   docId,
   docData = {},
@@ -120,7 +120,7 @@ export const setDocData = (
 ) => {
   const docRef = doc(firestore, collectionName, docId, ...pathSegments);
 
-  return setDoc(
+  return await setDoc(
     docRef,
     {
       ...docData,
@@ -140,7 +140,7 @@ export const setDocData = (
 /**
  * Update a document by ID.
  */
-export const updateDocData = (
+export const updateDocData = async (
   collectionName,
   docId,
   docData = {},
@@ -148,7 +148,7 @@ export const updateDocData = (
 ) => {
   const docRef = doc(firestore, collectionName, docId, ...pathSegments);
 
-  return updateDoc(docRef, {
+  return await updateDoc(docRef, {
     ...docData,
     updatedAt: serverTimestamp(),
   })
@@ -164,10 +164,10 @@ export const updateDocData = (
 /**
  * Delete a document by ID.
  */
-export const deleteDocData = (collectionName, docId, ...pathSegments) => {
+export const deleteDocData = async (collectionName, docId, ...pathSegments) => {
   const docRef = doc(firestore, collectionName, docId, ...pathSegments);
 
-  return deleteDoc(docRef)
+  return await deleteDoc(docRef)
     .then(() => ({
       id: docId,
       success: true,

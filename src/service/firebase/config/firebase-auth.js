@@ -8,7 +8,7 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
-  updateCurrentUser,
+  // updateCurrentUser,
   updateEmail,
   updatePassword,
   updateProfile,
@@ -21,21 +21,21 @@ auth.useDeviceLanguage();
 /**
  * Sign in with Google Popup.
  */
-export const signInWithGoogleAuth = () => {
+export const signInWithGoogleAuth = async () => {
   const provider = new GoogleAuthProvider();
-  return signInWithPopup(auth, provider).then((result) => result.user);
+  return await signInWithPopup(auth, provider).then((result) => result.user);
 };
 
 /**
  * Sign up with email/password and set profile.
  */
-export const signUpUserWithEmailAndPassword = (
+export const signUpUserWithEmailAndPassword = async (
   email,
   password,
   displayName,
   displayPicture
 ) => {
-  return createUserWithEmailAndPassword(auth, email, password).then((userCredential) => {
+  return await createUserWithEmailAndPassword(auth, email, password).then((userCredential) => {
     const user = userCredential.user;
     return updateProfile(user, {
       displayName,
@@ -47,15 +47,15 @@ export const signUpUserWithEmailAndPassword = (
 /**
  * Sign in with email/password.
  */
-export const signInUserWithEmailAndPassword = (email, password) => {
-  return signInWithEmailAndPassword(auth, email, password).then((userCredential) => userCredential.user);
+export const signInUserWithEmailAndPassword = async (email, password) => {
+  return await signInWithEmailAndPassword(auth, email, password).then((userCredential) => userCredential.user);
 };
 
 /**
  * Sign out.
  */
-export const signOutFirebaseUser = () => {
-  return signOut(auth);
+export const signOutFirebaseUser = async () => {
+  return await signOut(auth);
 };
 
 /**
@@ -71,11 +71,11 @@ export const getCurrentUser = () => auth.currentUser;
 /**
  * Update current user's profile.
  */
-export const updateUserProfile = (displayName, displayPicture) => {
+export const updateUserProfile = async (displayName, displayPicture) => {
   const user = auth.currentUser;
   if (!user) return Promise.reject(new Error("User not signed in"));
 
-  return updateProfile(user, {
+  return await updateProfile(user, {
     displayName,
     photoURL: displayPicture,
   }).then(() => user);
@@ -84,46 +84,46 @@ export const updateUserProfile = (displayName, displayPicture) => {
 /**
  * Update current user's email.
  */
-export const updateUserEmailFirebase = (email) => {
+export const updateUserEmailFirebase = async (email) => {
   const user = auth.currentUser;
   if (!user) return Promise.reject(new Error("User not signed in"));
 
-  return updateEmail(user, email);
+  return await updateEmail(user, email);
 };
 
 /**
  * Update current user's password.
  */
-export const updateUserPasswordFirebase = (password) => {
+export const updateUserPasswordFirebase = async (password) => {
   const user = auth.currentUser;
   if (!user) return Promise.reject(new Error("User not signed in"));
 
-  return updatePassword(user, password);
+  return await updatePassword(user, password);
 };
 
 /**
  * Send email verification.
  */
-export const sendVerificationEmail = () => {
+export const sendVerificationEmail = async () => {
   const user = auth.currentUser;
   if (!user) return Promise.reject(new Error("User not signed in"));
 
-  return sendEmailVerification(user);
+  return await sendEmailVerification(user);
 };
 
 /**
  * Send password reset email.
  */
-export const sendResetPasswordEmail = (email) => {
-  return sendPasswordResetEmail(auth, email);
+export const sendResetPasswordEmail = async (email) => {
+  return await sendPasswordResetEmail(auth, email);
 };
 
 /**
  * Delete user account.
  */
-export const deleteUserAccount = () => {
+export const deleteUserAccount = async () => {
   const user = auth.currentUser;
   if (!user) return Promise.reject(new Error("User not signed in"));
 
-  return deleteUser(user);
+  return await deleteUser(user);
 };
