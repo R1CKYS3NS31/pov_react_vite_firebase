@@ -6,7 +6,7 @@ import {
   getPoVsFirebase,
   searchPoVsByTitleFirebase,
   updatePoVFirebase,
-} from "../firebase/controller/pov-firebase";
+} from "../service/firebase/controller/pov-firebase";
 import { useNotificationHandler } from "./useNotificationHandler";
 
 export const usePov = ({
@@ -20,22 +20,31 @@ export const usePov = ({
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   const notificationHandler = useNotificationHandler();
-  const { notification, notify, closeNotification, handleApiError } = notificationHandler;
+  const { notification, notify, closeNotification, handleApiError } =
+    notificationHandler;
 
   // Fetching all PoVs
-  const {
-    data: allPovsData,
-    loading: allLoading,
-  } = useFetchData(getPoVsFirebase, { page, size, sortBy }, { notificationHandler });
+  const { data: allPovsData, loading: allLoading } = useFetchData(
+    getPoVsFirebase,
+    { page, size, sortBy },
+    { notificationHandler },
+  );
 
   // Fetching searched PoVs
-  const {
-    data: searchedPovsData,
-    loading: searchLoading,
-  } = useFetchData(search ? () => searchPoVsByTitleFirebase(search) : null, search, { notificationHandler });
+  const { data: searchedPovsData, loading: searchLoading } = useFetchData(
+    search ? () => searchPoVsByTitleFirebase(search) : null,
+    search,
+    { notificationHandler },
+  );
 
-  const allPovs = (allPovsData?.docs || []).map(doc => ({ id: doc.id, ...doc }));
-  const searchedAllPovs = (searchedPovsData?.docs || []).map(doc => ({ id: doc.id, ...doc }));
+  const allPovs = (allPovsData?.docs || []).map((doc) => ({
+    id: doc.id,
+    ...doc,
+  }));
+  const searchedAllPovs = (searchedPovsData?.docs || []).map((doc) => ({
+    id: doc.id,
+    ...doc,
+  }));
 
   const createPov = useCallback(
     (povData) => {
@@ -79,7 +88,6 @@ export const usePov = ({
     [handleApiError, notify],
   );
 
-
   return {
     allPovs,
     searchedAllPovs,
@@ -94,4 +102,3 @@ export const usePov = ({
     notification,
   };
 };
-

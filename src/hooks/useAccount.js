@@ -4,7 +4,7 @@ import {
   deleteUserFirebase,
   getUserFirebase,
   updateUserFirebase,
-} from "../firebase/controller/user-firebase";
+} from "../service/firebase/controller/user-firebase";
 import { useFetchData } from "./useFetchData";
 import { useAuth } from "./useAuth";
 
@@ -62,9 +62,6 @@ export const useAccount = () => {
       .catch(handleApiError)
       .finally(() => setDeleteUserAccountLoading(false));
   }, [notify, handleApiError, isAuthenticated, account]);
-
-
-
 
   const loading =
     userAccountLoading || updateUserAccountLoading || deleteUserAccountLoading;

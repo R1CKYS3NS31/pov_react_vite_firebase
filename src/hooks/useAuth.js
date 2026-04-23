@@ -1,12 +1,12 @@
 import { useState, useCallback, useEffect } from "react";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
 import { useNotificationHandler } from "./useNotificationHandler";
-import { 
-  signInUserWithEmailAndPassword, 
-  signUpUserWithEmailAndPassword, 
+import {
+  signInUserWithEmailAndPassword,
+  signUpUserWithEmailAndPassword,
   signInWithGoogleAuth,
-  signOutFirebaseUser 
-} from "../firebase/config/firebase-auth";
+  signOutFirebaseUser,
+} from "../service/firebase/config/firebase-auth";
 
 export const useAuth = () => {
   const [user, setUser] = useState(null);
@@ -14,7 +14,8 @@ export const useAuth = () => {
   const [authLoading, setAuthLoading] = useState(false);
 
   const notificationHandler = useNotificationHandler();
-  const { notification, notify, closeNotification, handleApiError } = notificationHandler;
+  const { notification, notify, closeNotification, handleApiError } =
+    notificationHandler;
 
   const auth = getAuth();
 
@@ -31,7 +32,12 @@ export const useAuth = () => {
   const handleSignUp = useCallback(
     (email, password, displayName, displayPicture) => {
       setAuthLoading(true);
-      return signUpUserWithEmailAndPassword(email, password, displayName, displayPicture)
+      return signUpUserWithEmailAndPassword(
+        email,
+        password,
+        displayName,
+        displayPicture,
+      )
         .then((user) => {
           notify("Account created and signed in successfully!", "success");
           return user;
@@ -42,16 +48,19 @@ export const useAuth = () => {
     [notify, handleApiError],
   );
 
-  const handleSignIn = useCallback((email, password) => {
-    setAuthLoading(true);
-    return signInUserWithEmailAndPassword(email, password)
-      .then((user) => {
-        notify("Signed in successfully!", "success");
-        return user;
-      })
-      .catch(handleApiError)
-      .finally(() => setAuthLoading(false));
-  }, [notify, handleApiError]);
+  const handleSignIn = useCallback(
+    (email, password) => {
+      setAuthLoading(true);
+      return signInUserWithEmailAndPassword(email, password)
+        .then((user) => {
+          notify("Signed in successfully!", "success");
+          return user;
+        })
+        .catch(handleApiError)
+        .finally(() => setAuthLoading(false));
+    },
+    [notify, handleApiError],
+  );
 
   const handleGoogleSignIn = useCallback(() => {
     setAuthLoading(true);
@@ -74,7 +83,6 @@ export const useAuth = () => {
       .finally(() => setAuthLoading(false));
   }, [notify, handleApiError]);
 
-
   return {
     account: user,
     loading: loading || authLoading,
@@ -87,5 +95,3 @@ export const useAuth = () => {
     handleSignOut,
   };
 };
-
-

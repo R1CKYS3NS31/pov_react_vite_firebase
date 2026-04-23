@@ -1,18 +1,18 @@
-import { useState } from 'react'
+import { ThemeProvider } from "@mui/material/styles";
+import CssBaseline from "@mui/material/CssBaseline";
+import ThemeToggleFab from "./ui/components/fab/ThemeToggleFab";
+import { useUiSettings } from "./hooks/useUiSettings";
 
-function App() {
-  const [count, setCount] = useState(0)
+const App = () => {
+
+  const { activeTheme } = useUiSettings();
 
   return (
-    <>
-      <button
-        className="counter"
-        onClick={() => setCount((count) => count + 1)}
-      >
-        Count is {count}
-      </button>
-     </>
-  )
-}
+    <ThemeProvider theme={activeTheme}>
+      <CssBaseline />
+      <ThemeToggleFab />
+    </ThemeProvider>
+  );
+};
 
-export default App
+export default App;

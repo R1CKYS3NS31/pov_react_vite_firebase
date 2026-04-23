@@ -1,6 +1,6 @@
 import { useFetchData } from "./useFetchData";
-import { getUserFirebase } from "../firebase/controller/user-firebase";
-import { getPoVsByAuthorFirebase } from "../firebase/controller/pov-firebase";
+import { getUserFirebase } from "../service/firebase/controller/user-firebase";
+import { getPoVsByAuthorFirebase } from "../service/firebase/controller/pov-firebase";
 import { useNotificationHandler } from "./useNotificationHandler";
 
 export const useProfile = (userId) => {
@@ -19,7 +19,10 @@ export const useProfile = (userId) => {
     { notificationHandler },
   );
 
-  const userPovs = (userPovsData?.docs || []).map(doc => ({ id: doc.id, ...doc }));
+  const userPovs = (userPovsData?.docs || []).map((doc) => ({
+    id: doc.id,
+    ...doc,
+  }));
 
   return {
     profile,
@@ -29,4 +32,3 @@ export const useProfile = (userId) => {
     closeNotification,
   };
 };
-

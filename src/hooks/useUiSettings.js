@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState, useEffect } from "react";
-import { theme } from "../../ui/styles/themes/index";
+import { theme } from "../ui/styles/themes";
 
 export const useUiSettings = () => {
   const [themeType, setThemeType] = useState(() => {
-    return localStorage.getItem('themeType') || 'light';
+    return localStorage.getItem("themeType") || "light";
   });
 
   useEffect(() => {
-    localStorage.setItem('themeType', themeType);
+    localStorage.setItem("themeType", themeType);
   }, [themeType]);
 
   const activeTheme = useMemo(() => {
@@ -24,4 +24,3 @@ export const useUiSettings = () => {
     toggleTheme,
   };
 };
-
