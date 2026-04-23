@@ -1,6 +1,6 @@
 import { useFetchData } from "./useFetchData";
 import {
-  getPoVsFirebase,
+  getPoVsPublishedFirebase,
   searchPoVsByTitleFirebase,
 } from "../service/firebase/controller/pov-firebase";
 import { useNotificationHandler } from "./useNotificationHandler";
@@ -18,7 +18,7 @@ export const usePov = ({
 
   // Fetching all PoVs
   const { data: allPovsData, loading: allLoading } = useFetchData(
-    getPoVsFirebase,
+    getPoVsPublishedFirebase,
     { page, size, sortBy },
     { notificationHandler },
   );

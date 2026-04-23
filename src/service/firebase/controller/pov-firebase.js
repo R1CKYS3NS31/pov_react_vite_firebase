@@ -80,9 +80,14 @@ export const searchPoVsByTitleFirebase = async (title, { page = 0, size = 12 } =
   return await loadDocsDataWhere(collectionName, page, size, [
     {
       field: "title",
-      operator: "array-contains",
+      operator: ">=", // prefix search
       value: title,
-    }
+    },
+    // {
+    //   field: "title",
+    //   operator: "<=",
+    //   value: title + "\uf8ff",
+    // }
   ])
     .then(async (snapshot) => {
       const populatePromises = snapshot.content.map((doc) => povPopulate(doc));

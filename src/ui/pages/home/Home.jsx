@@ -50,9 +50,9 @@ const Home = () => {
     size: 20,
   });
 
-  console.log("allPovs", allPovs);
+  // console.log("allPovs", allPovs);
   console.log("searchedAllPovs", searchedAllPovs);
-  // console.log("loading", loading);
+  console.log("search query", searchQuery);
 
   const displayPovs  = searchQuery ? searchedAllPovs : allPovs;
   const povItems     = displayPovs?.content  ?? [];
