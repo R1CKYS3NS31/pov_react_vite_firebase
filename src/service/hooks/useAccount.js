@@ -1,0 +1,80 @@
+import { useState, useCallback } from "react";
+import { useNotificationHandler } from "./useNotificationHandler";
+import {
+  deleteUserFirebase,
+  getUserFirebase,
+  updateUserFirebase,
+} from "../firebase/controller/user-firebase";
+import { useFetchData } from "./useFetchData";
+import { useAuth } from "./useAuth";
+
+export const useAccount = () => {
+  const [updateUserAccountLoading, setUpdateUserAccountLoading] =
+    useState(false);
+  const [deleteUserAccountLoading, setDeleteUserAccountLoading] =
+    useState(false);
+
+  const notificationHandler = useNotificationHandler();
+  const { notification, notify, closeNotification, handleApiError } =
+    notificationHandler;
+
+  const { isAuthenticated, account: authAccount } = useAuth();
+
+  const { data: userAccount, loading: userAccountLoading } = useFetchData(
+    authAccount?.uid ? getUserFirebase : null,
+    authAccount?.uid,
+    { notificationHandler },
+  );
+
+  const account = userAccount || authAccount;
+
+  const handleUpdateUserAccount = useCallback(
+    (userData) => {
+      if (!account?.uid) return;
+      if (!isAuthenticated) {
+        notify("You must be logged in to update your account!", "error");
+        return;
+      }
+      setUpdateUserAccountLoading(true);
+      return updateUserFirebase(account.uid, userData)
+        .then((response) => {
+          if (response) notify("User account updated successfully!", "success");
+          return response;
+        })
+        .catch(handleApiError)
+        .finally(() => setUpdateUserAccountLoading(false));
+    },
+    [notify, handleApiError, isAuthenticated, account],
+  );
+
+  const handleDeleteUserAccount = useCallback(() => {
+    if (!account?.uid) return;
+    if (!isAuthenticated) {
+      notify("You must be logged in to delete your account!", "error");
+      return;
+    }
+    setDeleteUserAccountLoading(true);
+    return deleteUserFirebase(account.uid)
+      .then((response) => {
+        if (response) notify("User account deleted successfully!", "success");
+        return response;
+      })
+      .catch(handleApiError)
+      .finally(() => setDeleteUserAccountLoading(false));
+  }, [notify, handleApiError, isAuthenticated, account]);
+
+
+
+
+  const loading =
+    userAccountLoading || updateUserAccountLoading || deleteUserAccountLoading;
+
+  return {
+    account,
+    loading,
+    notification,
+    closeNotification,
+    updateAccount: handleUpdateUserAccount,
+    deleteAccount: handleDeleteUserAccount,
+  };
+};

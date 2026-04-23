@@ -8,7 +8,6 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
-  // updateCurrentUser,
   updateEmail,
   updatePassword,
   updateProfile,
