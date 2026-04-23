@@ -7,6 +7,7 @@ import {
 } from "../service/firebase/controller/user-firebase";
 import { useFetchData } from "./useFetchData";
 import { useAuth } from "./useAuth";
+import { getMyPoVsFirebase } from "../service/firebase/controller/pov-firebase";
 
 export const useAccount = () => {
   const [updateUserAccountLoading, setUpdateUserAccountLoading] =
@@ -26,7 +27,21 @@ export const useAccount = () => {
     { notificationHandler },
   );
 
+  const { data: myPoVsData, loading: myPoVsLoading } = useFetchData(
+    authAccount?.uid ? getMyPoVsFirebase : null,
+    authAccount?.uid,
+    { notificationHandler },
+  );
+
   const account = userAccount || authAccount;
+  const myPoVs = myPoVsData?.empty ? {
+    size: 12,
+    empty: true,
+    content: [],
+    totalPages: 1,
+    totalElements: 0,
+    number: 0,
+  } : myPoVsData;
 
   const handleUpdateUserAccount = useCallback(
     (userData) => {
@@ -64,10 +79,14 @@ export const useAccount = () => {
   }, [notify, handleApiError, isAuthenticated, account]);
 
   const loading =
-    userAccountLoading || updateUserAccountLoading || deleteUserAccountLoading;
+    userAccountLoading ||
+    updateUserAccountLoading ||
+    deleteUserAccountLoading ||
+    myPoVsLoading;
 
   return {
     account,
+    myPoVs,
     loading,
     notification,
     closeNotification,

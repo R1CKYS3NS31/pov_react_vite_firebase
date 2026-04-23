@@ -12,7 +12,7 @@ import { useNotificationHandler } from "./useNotificationHandler";
 export const usePov = ({
   search = "",
   page = 0,
-  size = 30,
+  size = 12,
   sortBy = "createdAt",
 } = {}) => {
   const [createLoading, setCreateLoading] = useState(false);
@@ -37,14 +37,23 @@ export const usePov = ({
     { notificationHandler },
   );
 
-  const allPovs = allPovsData || {
+  const allPovs = allPovsData?.empty ? {
+    size: 12,
+    empty: true,
     content: [],
-    totalPages: 0,
-  };
-  const searchedAllPovs = searchedPovsData || {
+    totalPages: 1,
+    totalElements: 0,
+    number: 0,
+  } : allPovsData;
+
+  const searchedAllPovs = searchedPovsData?.empty ? {
+    size: 12,
+    empty: true,
     content: [],
-    totalPages: 0,
-  };
+    totalPages: 1,
+    totalElements: 0,
+    number: 0,
+  } : searchedPovsData;
 
 
   const createPov = useCallback(

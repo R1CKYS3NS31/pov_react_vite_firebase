@@ -19,10 +19,14 @@ export const useProfile = (userId) => {
     { notificationHandler },
   );
 
-  const userPovs = userPovsData || {
+  const userPovs = userPovsData?.empty ? {
+    size: 12,
+    empty: true,
     content: [],
-    totalPages: 0,
-  };
+    totalPages: 1,
+    totalElements: 0,
+    number: 0,
+  } : userPovsData;
 
 
   return {

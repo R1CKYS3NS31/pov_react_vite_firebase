@@ -98,7 +98,7 @@ export const searchPoVsByTitleFirebase = async (title, { page = 0, size = 12 } =
 /**
  * Get my PoVs (published or not).
  */
-export const getPoVsMyFirebase = async (authorId, { page = 0, size = 12 } = {}) => {
+export const getMyPoVsFirebase = async (authorId, { page = 0, size = 12 } = {}) => {
   return await loadDocsDataWhere(collectionName, page, size, [
     {
       field: "author",
