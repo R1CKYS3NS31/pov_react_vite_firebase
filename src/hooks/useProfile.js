@@ -19,10 +19,11 @@ export const useProfile = (userId) => {
     { notificationHandler },
   );
 
-  const userPovs = (userPovsData?.docs || []).map((doc) => ({
-    id: doc.id,
-    ...doc,
-  }));
+  const userPovs = userPovsData || {
+    content: [],
+    totalPages: 0,
+  };
+
 
   return {
     profile,

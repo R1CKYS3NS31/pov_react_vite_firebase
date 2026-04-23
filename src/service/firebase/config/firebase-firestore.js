@@ -13,8 +13,12 @@ import {
   setDoc,
   updateDoc,
   where,
+  getCountFromServer,
+  orderBy,
+  startAfter,
 } from "firebase/firestore";
 import { firebaseApp } from "./firebase-config";
+
 
 const firestore = getFirestore(firebaseApp);
 
@@ -46,25 +50,44 @@ export const saveDocData = async (
 
 /**
  * Load documents from a collection with limit and optional filters.
+ * Simulates offset pagination by fetching up to the requested page.
  */
-export const loadDocsData = async (collectionName, limitNo = 12) => {
+export const loadDocsData = async (collectionName, page = 0, size = 12) => {
   const colRef = collection(firestore, collectionName);
-  const q = query(colRef, limit(limitNo));
+  
+  // Get total count
+  const snapshotCount = await getCountFromServer(colRef);
+  const totalElements = snapshotCount.data().count;
+  const totalPages = Math.ceil(totalElements / size);
+
+  // Fetch documents up to the requested page
+  const fetchLimit = (page + 1) * size;
+  const q = query(colRef, limit(fetchLimit));
 
   return await getDocs(q)
-    .then((snapshot) => ({
-      size: snapshot.size,
-      empty: snapshot.empty,
-      docs: snapshot.docs.map((doc) => ({
-        id: doc.id,
-        exists: doc.exists(),
-        ...doc.data(),
-      })),
-    }))
+    .then((snapshot) => {
+      // Slice the array to return only the documents for the current page
+      const startIndex = page * size;
+      const pageDocs = snapshot.docs.slice(startIndex);
+
+      return {
+        size: pageDocs.length,
+        empty: pageDocs.length === 0,
+        content: pageDocs.map((doc) => ({
+          id: doc.id,
+          exists: doc.exists(),
+          ...doc.data(),
+        })),
+        totalPages,
+        totalElements,
+        number: page,
+      };
+    })
     .catch((error) => {
       throw error;
     });
 };
+
 
 /**
  * Load a single document by ID.
@@ -89,33 +112,50 @@ export const loadDocDataById = async (
 
 /**
  * Load documents with a simple WHERE filter.
+ * Simulates offset pagination by fetching up to the requested page.
  */
 export const loadDocsDataWhere = async (
   collectionName,
-  limitNo = 12,
+  page = 0,
+  size = 12,
   filter = { field: "", value: "" },
 ) => {
   const colRef = collection(firestore, collectionName);
-  const q = query(
-    colRef,
-    where(filter.field, "==", filter.value),
-    limit(limitNo),
-  );
+  const qBase = query(colRef, where(filter.field, "==", filter.value));
 
-  return await getDocs(q)
-    .then((snapshot) => ({
-      size: snapshot.size,
-      empty: snapshot.empty,
-      docs: snapshot.docs.map((docSnap) => ({
-        id: docSnap.id,
-        exists: docSnap.exists(),
-        ...docSnap.data(),
-      })),
-    }))
+  // Get total count for the filtered query
+  const snapshotCount = await getCountFromServer(qBase);
+  const totalElements = snapshotCount.data().count;
+  const totalPages = Math.ceil(totalElements / size);
+
+  // Fetch documents up to the requested page
+  const fetchLimit = (page + 1) * size;
+  const qLimit = query(colRef, where(filter.field, "==", filter.value), limit(fetchLimit));
+
+  return await getDocs(qLimit)
+    .then((snapshot) => {
+      // Slice the array to return only the documents for the current page
+      const startIndex = page * size;
+      const pageDocs = snapshot.docs.slice(startIndex);
+
+      return {
+        size: pageDocs.length,
+        empty: pageDocs.length === 0,
+        content: pageDocs.map((docSnap) => ({
+          id: docSnap.id,
+          exists: docSnap.exists(),
+          ...docSnap.data(),
+        })),
+        totalPages,
+        totalElements,
+        number: page,
+      };
+    })
     .catch((error) => {
       throw error;
     });
 };
+
 
 /**
  * Set (overwrite/merge) a document by ID.
@@ -184,3 +224,13 @@ export const deleteDocData = async (collectionName, docId, ...pathSegments) => {
       throw error;
     });
 };
+
+/**
+ * Get total count of documents in a collection.
+ */
+export const getDocsCount = async (collectionName) => {
+  const colRef = collection(firestore, collectionName);
+  const snapshot = await getCountFromServer(colRef);
+  return snapshot.data().count;
+};
+

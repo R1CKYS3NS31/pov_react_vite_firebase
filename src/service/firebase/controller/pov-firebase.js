@@ -34,13 +34,13 @@ export const savePoVFirebase = async (pov = {}) => {
 /**
  * Get all PoVs with populated authors.
  */
-export const getPoVsFirebase = async () => {
-  return await loadDocsData(collectionName)
+export const getPoVsFirebase = async ({ page = 0, size = 12 } = {}) => {
+  return await loadDocsData(collectionName, page, size)
     .then(async (snapshot) => {
-      const populatePromises = snapshot.docs.map((doc) => povPopulate(doc));
+      const populatePromises = snapshot.content.map((doc) => povPopulate(doc));
       return await Promise.all(populatePromises).then((populatedDocs) => ({
         ...snapshot,
-        docs: populatedDocs,
+        content: populatedDocs,
       }));
     })
     .catch((error) => {
@@ -52,16 +52,16 @@ export const getPoVsFirebase = async () => {
 /**
  * Get published PoVs with populated authors.
  */
-export const getPoVsPublishedFirebase = async () => {
-  return await loadDocsDataWhere(collectionName, 12, {
+export const getPoVsPublishedFirebase = async ({ page = 0, size = 12 } = {}) => {
+  return await loadDocsDataWhere(collectionName, page, size, {
     field: "published",
     value: true,
   })
     .then(async (snapshot) => {
-      const populatePromises = snapshot.docs.map((doc) => povPopulate(doc));
+      const populatePromises = snapshot.content.map((doc) => povPopulate(doc));
       return await Promise.all(populatePromises).then((populatedDocs) => ({
         ...snapshot,
-        docs: populatedDocs,
+        content: populatedDocs,
       }));
     })
     .catch((error) => {
@@ -73,16 +73,16 @@ export const getPoVsPublishedFirebase = async () => {
 /**
  * Search PoVs by title.
  */
-export const searchPoVsByTitleFirebase = async (title) => {
-  return await loadDocsDataWhere(collectionName, 12, {
+export const searchPoVsByTitleFirebase = async (title, { page = 0, size = 12 } = {}) => {
+  return await loadDocsDataWhere(collectionName, page, size, {
     field: "title",
     value: title,
   })
     .then(async (snapshot) => {
-      const populatePromises = snapshot.docs.map((doc) => povPopulate(doc));
+      const populatePromises = snapshot.content.map((doc) => povPopulate(doc));
       return await Promise.all(populatePromises).then((populatedDocs) => ({
         ...snapshot,
-        docs: populatedDocs,
+        content: populatedDocs,
       }));
     })
     .catch((error) => {
@@ -94,16 +94,16 @@ export const searchPoVsByTitleFirebase = async (title) => {
 /**
  * Get PoVs by author.
  */
-export const getPoVsByAuthorFirebase = async (authorId) => {
-  return await loadDocsDataWhere(collectionName, 12, {
+export const getPoVsByAuthorFirebase = async (authorId, { page = 0, size = 12 } = {}) => {
+  return await loadDocsDataWhere(collectionName, page, size, {
     field: "author",
     value: authorId,
   })
     .then(async (snapshot) => {
-      const populatePromises = snapshot.docs.map((doc) => povPopulate(doc));
+      const populatePromises = snapshot.content.map((doc) => povPopulate(doc));
       return await Promise.all(populatePromises).then((populatedDocs) => ({
         ...snapshot,
-        docs: populatedDocs,
+        content: populatedDocs,
       }));
     })
     .catch((error) => {
@@ -111,6 +111,7 @@ export const getPoVsByAuthorFirebase = async (authorId) => {
       throw error;
     });
 };
+
 
 /**
  * Get a single PoV with populated author.

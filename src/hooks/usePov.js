@@ -37,14 +37,15 @@ export const usePov = ({
     { notificationHandler },
   );
 
-  const allPovs = (allPovsData?.docs || []).map((doc) => ({
-    id: doc.id,
-    ...doc,
-  }));
-  const searchedAllPovs = (searchedPovsData?.docs || []).map((doc) => ({
-    id: doc.id,
-    ...doc,
-  }));
+  const allPovs = allPovsData || {
+    content: [],
+    totalPages: 0,
+  };
+  const searchedAllPovs = searchedPovsData || {
+    content: [],
+    totalPages: 0,
+  };
+
 
   const createPov = useCallback(
     (povData) => {
