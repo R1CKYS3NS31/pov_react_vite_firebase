@@ -333,6 +333,7 @@ const Account = () => {
         updateAccount={updateAccount}
         deleteAccount={deleteAccount}
         isAuthenticated={isAuthenticated}
+        loading={loading}
       />
       <PovDialog
         open={povDialogOpen}

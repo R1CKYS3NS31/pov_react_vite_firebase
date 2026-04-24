@@ -11,7 +11,7 @@ import {
   Grid,
   Divider,
 } from "@mui/material";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
 import PersonAddIcon from "@mui/icons-material/PersonAddRounded";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForwardRounded";
@@ -20,6 +20,7 @@ import GitHubIcon from "@mui/icons-material/GitHub";
 
 const Signup = () => {
   const theme = useTheme();
+  const navigate = useNavigate();
   const { handleSignUp, handleSignIn, handleGoogleSignIn, loading } = useAuth();
   const [formData, setFormData] = useState({
     firstName: "",
@@ -39,15 +40,17 @@ const Signup = () => {
     if (formData.password !== formData.confirmPassword) {
       return; // Validation error handle
     }
-    
+
     const userData = {
       name: { first: formData.firstName, last: formData.lastName },
       email: formData.email,
       password: formData.password,
       description: formData.description,
     };
-    
-    await handleSignUp(userData);
+
+    await handleSignUp(userData).then((user) => {
+      if (user) navigate("/");
+    });
   };
 
   return (
@@ -101,10 +104,14 @@ const Signup = () => {
           </Box>
 
           <Stack spacing={1.5} direction="row">
-             <Button
+            <Button
               variant="outlined"
               startIcon={<GoogleIcon />}
-              onClick={() => handleGoogleSignIn()}
+              onClick={() =>
+                handleGoogleSignIn().then((user) => {
+                  if (user) navigate("/");
+                })
+              }
               fullWidth
               sx={{
                 py: 1,
@@ -112,12 +119,15 @@ const Signup = () => {
                 fontWeight: 700,
                 borderColor: alpha(theme.palette.divider, 0.5),
                 color: "text.primary",
-                "&:hover": { borderColor: "primary.main", transform: "translateY(-1px)" },
+                "&:hover": {
+                  borderColor: "primary.main",
+                  transform: "translateY(-1px)",
+                },
               }}
             >
               Google
             </Button>
-            <Button
+            {/* <Button
               variant="outlined"
               startIcon={<GitHubIcon />}
               onClick={() => handleSignIn("github")}
@@ -132,13 +142,18 @@ const Signup = () => {
               }}
             >
               GitHub
-            </Button>
+            </Button> */}
           </Stack>
 
           <Divider sx={{ my: 1 }}>
-              <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ letterSpacing: 1 }}>
-                OR REGISTER WITH EMAIL
-              </Typography>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              fontWeight={700}
+              sx={{ letterSpacing: 1 }}
+            >
+              OR REGISTER WITH EMAIL
+            </Typography>
           </Divider>
 
           <form onSubmit={handleSubmit}>
@@ -199,7 +214,10 @@ const Signup = () => {
                 required
                 value={formData.confirmPassword}
                 onChange={handleChange}
-                error={formData.password !== formData.confirmPassword && formData.confirmPassword !== ""}
+                error={
+                  formData.password !== formData.confirmPassword &&
+                  formData.confirmPassword !== ""
+                }
               />
 
               <Button
@@ -207,12 +225,12 @@ const Signup = () => {
                 variant="contained"
                 disabled={loading}
                 endIcon={<ArrowForwardIcon />}
-                sx={{ 
-                    py: 1.2,
-                    borderRadius: 2.5, 
-                    fontWeight: 800,
-                    background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary?.main || theme.palette.primary.light} 100%)`,
-                    boxShadow: `0 6px 20px -4px ${alpha(theme.palette.primary.main, 0.5)}`,
+                sx={{
+                  py: 1.2,
+                  borderRadius: 2.5,
+                  fontWeight: 800,
+                  background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary?.main || theme.palette.primary.light} 100%)`,
+                  boxShadow: `0 6px 20px -4px ${alpha(theme.palette.primary.main, 0.5)}`,
                 }}
               >
                 {loading ? "Creating..." : "Create Account"}
@@ -228,7 +246,13 @@ const Signup = () => {
               component={Link}
               to="/signin"
               variant="text"
-              sx={{ fontWeight: 800, p: 0, minWidth: "auto", verticalAlign: "baseline", color: "primary.main" }}
+              sx={{
+                fontWeight: 800,
+                p: 0,
+                minWidth: "auto",
+                verticalAlign: "baseline",
+                color: "primary.main",
+              }}
             >
               Sign In
             </Button>

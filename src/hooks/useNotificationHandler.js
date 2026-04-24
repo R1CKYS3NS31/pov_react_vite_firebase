@@ -76,6 +76,9 @@ export const useNotificationHandler = () => {
     } else if (err?.message) {
       if (err.message.toLowerCase().includes('network') || err.message.toLowerCase().includes('failed to fetch')) {
         message = 'Network error. Please check your internet connection.';
+      } else if (err?.code === 'auth/popup-closed-by-user') {
+        notify('Sign-in cancelled.', 'info');
+        return;
       } else {
         message = err.message;
       }

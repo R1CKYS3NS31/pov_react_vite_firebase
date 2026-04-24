@@ -34,6 +34,7 @@ export const AccountSettingsDialog = ({
   updateAccount,
   deleteAccount,
   isAuthenticated,
+  loading
 }) => {
   const theme = useTheme();
 
@@ -42,7 +43,7 @@ export const AccountSettingsDialog = ({
     firstName: "",
     lastName: "",
     email: "",
-    bio: "",
+    description: "",
     displayPicture: "",
   });
 
@@ -52,16 +53,14 @@ export const AccountSettingsDialog = ({
     confirmPassword: "",
   });
 
-  const [isUpdating, setIsUpdating] = useState(false);
-
   useEffect(() => {
     if (account) {
       setProfileData({
         firstName: account?.name?.first || "",
         lastName: account?.name?.last || "",
         email: account?.email || "",
-        bio:
-          account?.bio ||
+        description:
+          account?.description ||
           "I am a new user ready to explore different perspectives!",
         displayPicture: account?.displayPicture || "",
       });
@@ -85,25 +84,20 @@ export const AccountSettingsDialog = ({
     setSecurityData({ ...securityData, [e.target.name]: e.target.value });
 
   const handleSaveProfile = async () => {
-    setIsUpdating(true);
-    try {
-      const userData = {
-        name: {
-          first: profileData.firstName,
-          last: profileData.lastName,
-          full: `${profileData.firstName} ${profileData.lastName}`,
-        },
-        email: profileData.email,
-        description: profileData.description,
-        displayPicture: profileData.displayPicture,
-      };
+    const userData = {
+      name: {
+        first: profileData.firstName,
+        last: profileData.lastName,
+        full: `${profileData.firstName} ${profileData.lastName}`,
+      },
+      email: profileData.email,
+      description: profileData.description,
+      displayPicture: profileData.displayPicture,
+    };
 
-      const success = await updateAccount(userData);
-      if (success) {
-        onClose();
-      }
-    } finally {
-      setIsUpdating(false);
+    const success = await updateAccount(userData);
+    if (success) {
+      onClose();
     }
   };
 
@@ -417,7 +411,7 @@ export const AccountSettingsDialog = ({
                   onClose();
                 }}
                 sx={{ mt: 1, borderRadius: 2, fontWeight: 700 }}
-                disabled={!isAuthenticated}
+                disabled={!isAuthenticated || loading}
               >
                 Delete Account
               </Button>
@@ -431,7 +425,7 @@ export const AccountSettingsDialog = ({
       >
         <Button
           onClick={onClose}
-          disabled={isUpdating}
+          disabled={loading}
           sx={{ fontWeight: 700, borderRadius: 2 }}
         >
           Cancel
@@ -440,9 +434,9 @@ export const AccountSettingsDialog = ({
           onClick={handleSaveProfile}
           variant="contained"
           color="primary"
-          disabled={isUpdating}
+          disabled={loading}
           startIcon={
-            isUpdating ? (
+            loading ? (
               <CircularProgress size={18} color="inherit" />
             ) : (
               <SaveIcon />
@@ -450,7 +444,7 @@ export const AccountSettingsDialog = ({
           }
           sx={{ fontWeight: 700, borderRadius: 2, px: 3 }}
         >
-          {isUpdating ? "Saving..." : "Save Changes"}
+          {loading ? "Saving..." : "Save Changes"}
         </Button>
       </DialogActions>
     </Dialog>

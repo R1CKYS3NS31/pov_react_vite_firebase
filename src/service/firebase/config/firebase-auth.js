@@ -23,7 +23,7 @@ auth.useDeviceLanguage();
  */
 export const signInWithGoogleAuth = async () => {
   const provider = new GoogleAuthProvider();
-  await signInWithPopup(auth, provider)
+  return await signInWithPopup(auth, provider)
     .then((result) => {
       const { isNewUser } = getAdditionalUserInfo(result);
       return { user: result.user, isNewUser };

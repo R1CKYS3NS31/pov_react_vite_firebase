@@ -10,7 +10,7 @@ import {
   Divider,
   TextField,
 } from "@mui/material";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
 import LoginIcon from "@mui/icons-material/LoginRounded";
 import GoogleIcon from "@mui/icons-material/Google";
@@ -19,6 +19,7 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForwardRounded";
 
 const SignIn = () => {
   const theme = useTheme();
+  const navigate = useNavigate();
   const { handleSignIn, handleGoogleSignIn, loading } = useAuth();
   const [formData, setFormData] = useState({
     email: "",
@@ -31,7 +32,9 @@ const SignIn = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await handleSignIn(formData.email, formData.password);
+    await handleSignIn(formData.email, formData.password).then((user) => {
+      if (user) navigate("/");
+    });
   };
 
   return (
@@ -88,7 +91,7 @@ const SignIn = () => {
             <Button
               variant="outlined"
               startIcon={<GoogleIcon />}
-              onClick={() => handleGoogleSignIn()}
+              onClick={() => handleGoogleSignIn().then((user) => { if(user) navigate("/"); })}
               fullWidth
               sx={{
                 py: 1,
@@ -107,7 +110,7 @@ const SignIn = () => {
               Google
             </Button>
 
-            <Button
+            {/* <Button
               variant="outlined"
               startIcon={<GitHubIcon />}
               onClick={() => {}}
@@ -122,7 +125,7 @@ const SignIn = () => {
               }}
             >
               GitHub
-            </Button>
+            </Button> */}
           </Stack>
 
           <Divider sx={{ my: 1 }}>

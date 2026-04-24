@@ -160,7 +160,8 @@ const PovForm = ({
                 disabled={loading}
                 slotProps={{
                   input: { sx: { fontWeight: 500 } },
-                }}width="100%"
+                }}
+                width="100%"
               />
             </Grid>
           </Grid>
@@ -192,25 +193,6 @@ const PovForm = ({
                 Cancel
               </Button>
 
-              {/* Secondary Action Button (Drafts) */}
-              {(!pov || formData.isLocal) && (
-                <Button
-                  onClick={(e) => handleSubmit(e, false)}
-                  variant="outlined"
-                  color="secondary"
-                  disabled={loading}
-                  startIcon={<SaveIcon sx={{ fontSize: 18 }} />}
-                  sx={{
-                    px: 2.5,
-                    borderRadius: 2,
-                    fontWeight: 700,
-                    textTransform: "none",
-                  }}
-                >
-                  {pov ? "Update Draft" : "Save Draft"}
-                </Button>
-              )}
-
               {/* Main Action Button (Updates/Global Post) */}
               <Button
                 onClick={(e) => handleSubmit(e, true)}
@@ -231,11 +213,7 @@ const PovForm = ({
                   textTransform: "none",
                 }}
               >
-                {pov
-                  ? formData.isLocal
-                    ? "Post to Server"
-                    : "Update POV"
-                  : "Publish Global"}
+                {pov ? "Update POV" : "Post POV"}
               </Button>
             </Stack>
           </Grid>
