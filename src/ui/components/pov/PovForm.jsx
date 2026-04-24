@@ -28,7 +28,6 @@ const PovForm = ({
     points: Array.isArray(pov?.points)
       ? pov.points.join("\n")
       : pov?.points || "",
-    isLocal: pov?.isLocal || false, // Add isLocal flag if provided
   });
 
   const [errors, setErrors] = useState({});

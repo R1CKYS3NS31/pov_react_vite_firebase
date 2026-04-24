@@ -41,7 +41,7 @@ export const useAccount = () => {
     { notificationHandler },
   );
 
-  const account = userAccount || authAccount;
+  const account = (userAccount && userAccount.exists) ? userAccount : authAccount;
   const myPoVs = myPoVsData?.empty ? {
     size: 12,
     empty: true,
@@ -53,13 +53,14 @@ export const useAccount = () => {
 
   const handleUpdateUserAccount = useCallback(
     (userData) => {
-      if (!account?.uid) return;
+      const uid = account?.uid || account?.id;
+      if (!uid) return;
       if (!isAuthenticated) {
         notify("You must be logged in to update your account!", "error");
         return;
       }
       setUpdateUserAccountLoading(true);
-      return updateUserFirebase(account.uid, userData)
+      return updateUserFirebase(uid, userData)
         .then((response) => {
           if (response) notify("User account updated successfully!", "success");
           return response;
@@ -71,13 +72,14 @@ export const useAccount = () => {
   );
 
   const handleDeleteUserAccount = useCallback(() => {
-    if (!account?.uid) return;
+    const uid = account?.uid || account?.id;
+    if (!uid) return;
     if (!isAuthenticated) {
       notify("You must be logged in to delete your account!", "error");
       return;
     }
     setDeleteUserAccountLoading(true);
-    return deleteUserFirebase(account.uid)
+    return deleteUserFirebase(uid)
       .then((response) => {
         if (response) notify("User account deleted successfully!", "success");
         return response;

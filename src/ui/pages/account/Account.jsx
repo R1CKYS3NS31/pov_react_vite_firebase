@@ -34,8 +34,15 @@ const Account = () => {
     theme.palette.secondary?.main ?? theme.palette.primary.light;
 
   const { isAuthenticated, handleSignOut } = useAuth();
-  const { account, deleteAccount, updateAccount, myPoVs, deletePov, updatePov, loading } =
-    useAccount();
+  const {
+    account,
+    deleteAccount,
+    updateAccount,
+    myPoVs,
+    deletePov,
+    updatePov,
+    loading,
+  } = useAccount();
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [povDialogOpen, setPovDialogOpen] = useState(false);
@@ -128,31 +135,29 @@ const Account = () => {
                 {!account?.displayPicture &&
                   (account?.name?.first?.[0] ?? <PersonOutlineIcon />)}
               </Avatar>
-              {
-                isAuthenticated && (
-              <Tooltip title="Edit profile" arrow>
-                <IconButton
-                  id="btn-edit-profile"
-                  onClick={() => setSettingsOpen(true)}
-                  size="small"
-                  sx={{
-                    position: "absolute",
-                    bottom: -4,
-                    right: -4,
-                    bgcolor: "background.paper",
-                    boxShadow: `0 4px 12px ${alpha(theme.palette.common.black, 0.18)}`,
-                    transition: "transform 0.2s",
-                    "&:hover": {
+              {isAuthenticated && (
+                <Tooltip title="Edit profile" arrow>
+                  <IconButton
+                    id="btn-edit-profile"
+                    onClick={() => setSettingsOpen(true)}
+                    size="small"
+                    sx={{
+                      position: "absolute",
+                      bottom: -4,
+                      right: -4,
                       bgcolor: "background.paper",
-                      transform: "scale(1.12)",
-                    },
-                  }}
-                >
-                  <EditIcon fontSize="small" color="primary" />
-                </IconButton>
-              </Tooltip>
-              )
-              }
+                      boxShadow: `0 4px 12px ${alpha(theme.palette.common.black, 0.18)}`,
+                      transition: "transform 0.2s",
+                      "&:hover": {
+                        bgcolor: "background.paper",
+                        transform: "scale(1.12)",
+                      },
+                    }}
+                  >
+                    <EditIcon fontSize="small" color="primary" />
+                  </IconButton>
+                </Tooltip>
+              )}
             </Box>
             <Typography variant="h5" sx={{ fontWeight: 800, mb: 0.5 }}>
               {account?.name?.full ||
@@ -327,6 +332,7 @@ const Account = () => {
         <AddIcon />
       </Fab>
       <AccountSettingsDialog
+        key={settingsOpen ? "open" : "closed"}
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         account={account}

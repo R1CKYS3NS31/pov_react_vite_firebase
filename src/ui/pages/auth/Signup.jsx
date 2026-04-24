@@ -16,12 +16,11 @@ import { useAuth } from "../../../hooks/useAuth";
 import PersonAddIcon from "@mui/icons-material/PersonAddRounded";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForwardRounded";
 import GoogleIcon from "@mui/icons-material/Google";
-import GitHubIcon from "@mui/icons-material/GitHub";
 
 const Signup = () => {
   const theme = useTheme();
   const navigate = useNavigate();
-  const { handleSignUp, handleSignIn, handleGoogleSignIn, loading } = useAuth();
+  const { handleSignUp, handleGoogleSignIn, loading } = useAuth();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",

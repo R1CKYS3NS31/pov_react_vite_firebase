@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -34,17 +34,17 @@ export const AccountSettingsDialog = ({
   updateAccount,
   deleteAccount,
   isAuthenticated,
-  loading
+  loading,
 }) => {
   const theme = useTheme();
 
   // Form States
   const [profileData, setProfileData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    description: "",
-    displayPicture: "",
+    firstName: account?.name?.first || "",
+    lastName: account?.name?.last || "",
+    email: account?.email || "",
+    description: account?.description || "",
+    displayPicture: account?.displayPicture || "",
   });
 
   const [securityData, setSecurityData] = useState({
@@ -53,35 +53,53 @@ export const AccountSettingsDialog = ({
     confirmPassword: "",
   });
 
-  useEffect(() => {
-    if (account) {
-      setProfileData({
-        firstName: account?.name?.first || "",
-        lastName: account?.name?.last || "",
-        email: account?.email || "",
-        description:
-          account?.description ||
-          "I am a new user ready to explore different perspectives!",
-        displayPicture: account?.displayPicture || "",
-      });
-    }
-  }, [account]);
+  // Adjust state when account changes or dialog opens
+  const [prevAccount, setPrevAccount] = useState(null);
+  const [prevOpen, setPrevOpen] = useState(false);
+
+  if (open && (!prevOpen || account !== prevAccount)) {
+    setPrevOpen(true);
+    setPrevAccount(account);
+    setProfileData({
+      firstName:
+        account?.name?.first || account?.displayName?.split(" ")[0] || "",
+      lastName:
+        account?.name?.last ||
+        account?.displayName?.split(" ").slice(1).join(" ") ||
+        "",
+      email: account?.email || "",
+      description: account?.description || "",
+      displayPicture: account?.displayPicture || "",
+    });
+  } else if (!open && prevOpen) {
+    setPrevOpen(false);
+  }
 
   const handleProfileChange = (e) =>
-    setProfileData({ ...profileData, [e.target.name]: e.target.value });
+    setProfileData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value || "",
+    }));
 
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setProfileData({ ...profileData, displayPicture: reader.result });
+        setProfileData((prev) => ({
+          ...prev,
+          displayPicture: reader.result || "",
+        }));
       };
       reader.readAsDataURL(file);
     }
   };
+
   const handleSecurityChange = (e) =>
-    setSecurityData({ ...securityData, [e.target.name]: e.target.value });
+    setSecurityData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value || "",
+    }));
 
   const handleSaveProfile = async () => {
     const userData = {
@@ -90,20 +108,27 @@ export const AccountSettingsDialog = ({
         last: profileData.lastName,
         full: `${profileData.firstName} ${profileData.lastName}`,
       },
+      displayName: `${profileData.firstName} ${profileData.lastName}`,
       email: profileData.email,
       description: profileData.description,
       displayPicture: profileData.displayPicture,
     };
 
-    const success = await updateAccount(userData);
-    if (success) {
-      onClose();
-    }
+    await updateAccount(userData)
+      .then(() => {
+        onClose();
+      })
+      .catch((error) => {
+        console.log(error);
+      });
   };
 
   const handleUpdatePassword = () => {
     console.log("Updating Password...");
   };
+
+  console.log("profileData: ", profileData);
+  console.log("account:  ", account);
 
   return (
     <Dialog
@@ -122,7 +147,7 @@ export const AccountSettingsDialog = ({
           alignItems: "center",
         }}
       >
-        <Typography variant="h5" fontWeight={800}>
+        <Typography variant="h4" fontWeight={800}>
           Account Settings
         </Typography>
         <IconButton
@@ -277,32 +302,6 @@ export const AccountSettingsDialog = ({
           <Divider />
 
           {/* SETTINGS SECTION */}
-          {/* <Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, mb: 3, display: 'flex', alignItems: 'center', gap: 1 }}>
-              <NotificationsActiveIcon color="primary" /> Notification Preferences
-            </Typography>
-            <Grid container spacing={2}>
-              <Grid size={{xs: 12}}>
-                <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderColor: alpha(theme.palette.divider, 0.5) }}>
-                  <Box>
-                    <Typography variant="subtitle1" fontWeight={700}>Email Notifications</Typography>
-                    <Typography variant="body2" color="text.secondary">Receive weekly recaps and security alerts.</Typography>
-                  </Box>
-                  <Switch checked={settings.emailNotifs} onChange={() => handleSettingToggle('emailNotifs')} color="primary" />
-                </Paper>
-              </Grid>
-              <Grid size={{xs: 12}}>
-                <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderColor: alpha(theme.palette.divider, 0.5) }}>
-                  <Box>
-                    <Typography variant="subtitle1" fontWeight={700}>Push Notifications</Typography>
-                    <Typography variant="body2" color="text.secondary">Direct notifications to your browser.</Typography>
-                  </Box>
-                  <Switch checked={settings.pushNotifs} onChange={() => handleSettingToggle('pushNotifs')} color="primary" />
-                </Paper>
-              </Grid>
-            </Grid>
-          </Box>
-          <Divider /> */}
 
           {/* SECURITY SECTION */}
           <Box>
@@ -371,7 +370,9 @@ export const AccountSettingsDialog = ({
                     onClick={handleUpdatePassword}
                     sx={{ mt: 1, borderRadius: 2, fontWeight: 700 }}
                     disabled={
-                      !securityData.currentPassword || !securityData.newPassword || !isAuthenticated
+                      !securityData.currentPassword ||
+                      !securityData.newPassword ||
+                      !isAuthenticated
                     }
                   >
                     Change Password
@@ -449,4 +450,4 @@ export const AccountSettingsDialog = ({
       </DialogActions>
     </Dialog>
   );
-}
+};

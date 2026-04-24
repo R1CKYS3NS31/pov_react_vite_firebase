@@ -17,11 +17,12 @@ export const saveUserFirebase = async (user = {}) => {
 
   const userData = {
     name: {
-      first: name?.first || "",
-      last: name?.last || "",
+      first: name?.first || displayName?.split(" ")[0] || "",
+      last: name?.last || displayName?.split(" ").slice(1).join(" ") || "",
     },
     displayName: displayName || "",
     email: email || "",
+    description: user.description || "",
     displayPicture: displayPicture || "",
     isUser: isUser ?? true,
   };
@@ -40,15 +41,17 @@ export const saveUserFirebase = async (user = {}) => {
 export const setUserFirebase = async (user = {}) => {
   const { uid, displayName, name, email, displayPicture, isUser } = user;
 
-  if (!uid) return Promise.reject(new Error("UID is required for setUserFirebase"));
+  if (!uid)
+    return Promise.reject(new Error("UID is required for setUserFirebase"));
 
   const userData = {
     name: {
-      first: name?.first || "",
-      last: name?.last || "",
+      first: name?.first || displayName?.split(" ")[0] || "",
+      last: name?.last || displayName?.split(" ").slice(1).join(" ") || "",
     },
     displayName: displayName || "",
     email: email || "",
+    description: user.description || "",
     displayPicture: displayPicture || "",
     isUser: isUser ?? true,
   };
@@ -65,34 +68,32 @@ export const setUserFirebase = async (user = {}) => {
  * Get all users.
  */
 export const getUsersFirebase = async () => {
-  return await loadDocsData(collectionName)
-    .catch((error) => {
-      console.warn(`Failed to get users: `, error);
-      throw error;
-    });
+  return await loadDocsData(collectionName).catch((error) => {
+    console.warn(`Failed to get users: `, error);
+    throw error;
+  });
 };
 
 /**
  * Get single user by ID.
  */
-export const getUserFirebase = async(userId) => {
+export const getUserFirebase = async (userId) => {
   if (!userId) return Promise.reject(new Error("User ID is required"));
-  
-  return await loadDocDataById(collectionName, userId)
-    .catch((error) => {
-      console.warn(`Failed to get user ${userId}: `, error);
-      throw error;
-    });
+
+  return await loadDocDataById(collectionName, userId).catch((error) => {
+    console.warn(`Failed to get user ${userId}: `, error);
+    throw error;
+  });
 };
 
 /**
  * Update user details.
  */
-export const updateUserFirebase = async(userId, user) => {
+export const updateUserFirebase = async (userId, user) => {
   if (!userId) return Promise.reject(new Error("User ID is required"));
 
   return await updateDocData(collectionName, userId, user)
-    .then(async() => await getUserFirebase(userId))
+    .then(async () => await getUserFirebase(userId))
     .catch((error) => {
       console.warn(`Failed to update user: `, error);
       throw error;
@@ -102,12 +103,11 @@ export const updateUserFirebase = async(userId, user) => {
 /**
  * Delete user.
  */
-export const deleteUserFirebase = async(userId) => {
+export const deleteUserFirebase = async (userId) => {
   if (!userId) return Promise.reject(new Error("User ID is required"));
 
-  return await deleteDocData(collectionName, userId)
-    .catch((error) => {
-      console.warn(`Failed to delete user: `, error);
-      throw error;
-    });
+  return await deleteDocData(collectionName, userId).catch((error) => {
+    console.warn(`Failed to delete user: `, error);
+    throw error;
+  });
 };
