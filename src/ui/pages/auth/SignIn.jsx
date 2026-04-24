@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Box,
   Typography,
@@ -8,16 +8,31 @@ import {
   alpha,
   useTheme,
   Divider,
+  TextField,
 } from "@mui/material";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
 import LoginIcon from "@mui/icons-material/LoginRounded";
 import GoogleIcon from "@mui/icons-material/Google";
 import GitHubIcon from "@mui/icons-material/GitHub";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForwardRounded";
 
 const SignIn = () => {
   const theme = useTheme();
-  const { handleSignIn } = useAuth();
+  const { handleSignIn, handleGoogleSignIn, loading } = useAuth();
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await handleSignIn(formData.email, formData.password);
+  };
 
   return (
     <Box
@@ -69,13 +84,14 @@ const SignIn = () => {
             </Typography>
           </Box>
 
-          <Stack spacing={2}>
+          <Stack spacing={1.5} direction="row">
             <Button
               variant="outlined"
               startIcon={<GoogleIcon />}
-              onClick={() => handleSignIn("google")}
+              onClick={() => handleGoogleSignIn()}
+              fullWidth
               sx={{
-                py: 1.5,
+                py: 1,
                 borderRadius: 2.5,
                 fontWeight: 700,
                 borderColor: alpha(theme.palette.divider, 0.5),
@@ -88,50 +104,75 @@ const SignIn = () => {
                 },
               }}
             >
-              Continue with Google
+              Google
             </Button>
 
             <Button
               variant="outlined"
               startIcon={<GitHubIcon />}
-              onClick={() => handleSignIn("github")}
+              onClick={() => {}}
+              fullWidth
+              disabled
               sx={{
-                py: 1.5,
+                py: 1,
                 borderRadius: 2.5,
                 fontWeight: 700,
                 borderColor: alpha(theme.palette.divider, 0.5),
                 color: "text.primary",
-                transition: "all 0.2s",
-                "&:hover": {
-                  borderColor: "primary.main",
-                  bgcolor: alpha(theme.palette.primary.main, 0.05),
-                  transform: "translateY(-1px)",
-                },
               }}
             >
-              Continue with GitHub
-            </Button>
-            
-            <Divider sx={{ my: 1 }}>
-              <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ letterSpacing: 1 }}>
-                OR DEFAULT
-              </Typography>
-            </Divider>
-
-            <Button
-              variant="contained"
-              onClick={() => handleSignIn()}
-              sx={{
-                py: 1.5,
-                borderRadius: 2.5,
-                fontWeight: 800,
-                background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary?.main || theme.palette.primary.light} 100%)`,
-                boxShadow: `0 6px 20px -4px ${alpha(theme.palette.primary.main, 0.5)}`,
-              }}
-            >
-              Continue with Gateway
+              GitHub
             </Button>
           </Stack>
+
+          <Divider sx={{ my: 1 }}>
+            <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ letterSpacing: 1 }}>
+              OR SIGN IN WITH EMAIL
+            </Typography>
+          </Divider>
+
+          <form onSubmit={handleSubmit}>
+            <Stack spacing={2}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Email Address"
+                name="email"
+                type="email"
+                required
+                value={formData.email}
+                onChange={handleChange}
+              />
+
+              <TextField
+                fullWidth
+                size="small"
+                label="Password"
+                name="password"
+                type="password"
+                required
+                value={formData.password}
+                onChange={handleChange}
+              />
+
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={loading}
+                endIcon={<ArrowForwardIcon />}
+                sx={{
+                  py: 1.2,
+                  mt: 1,
+                  borderRadius: 2.5,
+                  fontWeight: 800,
+                  background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary?.main || theme.palette.primary.light} 100%)`,
+                  boxShadow: `0 6px 20px -4px ${alpha(theme.palette.primary.main, 0.5)}`,
+                }}
+              >
+                {loading ? "Signing in..." : "Sign In"}
+              </Button>
+            </Stack>
+          </form>
 
           <Divider sx={{ my: 0.5 }} />
 
@@ -153,3 +194,4 @@ const SignIn = () => {
 };
 
 export default SignIn;
+

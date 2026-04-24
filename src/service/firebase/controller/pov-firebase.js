@@ -83,11 +83,11 @@ export const searchPoVsByTitleFirebase = async (title, { page = 0, size = 12 } =
       operator: ">=", // prefix search
       value: title,
     },
-    // {
-    //   field: "title",
-    //   operator: "<=",
-    //   value: title + "\uf8ff",
-    // },
+    {
+      field: "title",
+      operator: "<=",
+      value: title + "\uf8ff",
+    },
     {
       field: "published",
       operator: "==",

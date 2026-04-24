@@ -7,7 +7,7 @@ import {
   signInWithGoogleAuth,
   signOutFirebaseUser,
 } from "../service/firebase/config/firebase-auth";
-import { setUserFirebase } from "../service/firebase/firestore/pov.firestore";
+import { setUserFirebase } from "../service/firebase/controller/user-firebase";
 
 export const useAuth = () => {
   const [user, setUser] = useState(null);
@@ -31,13 +31,15 @@ export const useAuth = () => {
   const isAuthenticated = useCallback(() => !!user, [user]);
 
   const handleSignUp = useCallback(
-    async (email, password, displayName, displayPicture) => {
+    async (userData) => {
+      const { email, password, name, description } = userData;
+      const displayName = `${name?.first || ""} ${name?.last || ""}`.trim();
       setAuthLoading(true);
       return await signUpUserWithEmailAndPassword(
         email,
         password,
         displayName,
-        displayPicture,
+        "",
       )
         .then(async (user) => {
           // save user in firestore database when created
@@ -47,9 +49,10 @@ export const useAuth = () => {
             displayName: user.displayName,
             displayPicture: user.displayPicture,
             name: {
-              first: user.displayName?.split(" ")[0] || "",
-              last: user.displayName?.split(" ").slice(1).join(" ") || "",
+              first: name?.first || user.displayName?.split(" ")[0] || "",
+              last: name?.last || user.displayName?.split(" ").slice(1).join(" ") || "",
             },
+            description: description || "",
           })
             .then((userFirestore) => {
               notify("Account created and signed in successfully!", "success");
@@ -93,6 +96,7 @@ export const useAuth = () => {
               first: user.displayName?.split(" ")[0] || "",
               last: user.displayName?.split(" ").slice(1).join(" ") || "",
             },
+            description: "",
           })
             .then((userFirestore) => {
               notify("Account created and signed in successfully!", "success");

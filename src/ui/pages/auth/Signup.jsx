@@ -20,14 +20,14 @@ import GitHubIcon from "@mui/icons-material/GitHub";
 
 const Signup = () => {
   const theme = useTheme();
-  const { handleSignUp, handleSignIn, loading } = useAuth();
+  const { handleSignUp, handleSignIn, handleGoogleSignIn, loading } = useAuth();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
     email: "",
     password: "",
     confirmPassword: "",
-    bio: "I am a new user ready to explore different perspectives!",
+    description: "I am a new user ready to explore different perspectives!",
   });
 
   const handleChange = (e) => {
@@ -44,7 +44,7 @@ const Signup = () => {
       name: { first: formData.firstName, last: formData.lastName },
       email: formData.email,
       password: formData.password,
-      bio: formData.bio,
+      description: formData.description,
     };
     
     await handleSignUp(userData);
@@ -104,7 +104,7 @@ const Signup = () => {
              <Button
               variant="outlined"
               startIcon={<GoogleIcon />}
-              onClick={() => handleSignIn("google")}
+              onClick={() => handleGoogleSignIn()}
               fullWidth
               sx={{
                 py: 1,
