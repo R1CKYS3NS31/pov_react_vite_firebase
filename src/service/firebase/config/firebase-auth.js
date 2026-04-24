@@ -12,6 +12,8 @@ import {
   updateEmail,
   updatePassword,
   updateProfile,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
 } from "firebase/auth";
 import { firebaseApp } from "./firebase-config";
 
@@ -103,6 +105,18 @@ export const updateUserPasswordFirebase = async (password) => {
   if (!user) return Promise.reject(new Error("User not signed in"));
 
   return await updatePassword(user, password);
+};
+
+/**
+ * Reauthenticate current user.
+ */
+export const reauthenticateUserFirebase = async (currentPassword) => {
+  const user = auth.currentUser;
+  if (!user || !user.email)
+    return Promise.reject(new Error("User not signed in or email missing"));
+
+  const credential = EmailAuthProvider.credential(user.email, currentPassword);
+  return await reauthenticateWithCredential(user, credential);
 };
 
 /**

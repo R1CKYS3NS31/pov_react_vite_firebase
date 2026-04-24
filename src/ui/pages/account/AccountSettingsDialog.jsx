@@ -32,6 +32,7 @@ export const AccountSettingsDialog = ({
   onClose,
   account,
   updateAccount,
+  updatePassword,
   deleteAccount,
   isAuthenticated,
   loading,
@@ -123,8 +124,25 @@ export const AccountSettingsDialog = ({
       });
   };
 
-  const handleUpdatePassword = () => {
-    console.log("Updating Password...");
+  const handleUpdatePassword = async () => {
+    if (securityData.newPassword !== securityData.confirmPassword) {
+      console.error("Passwords do not match");
+      return;
+    }
+
+    try {
+      await updatePassword(
+        securityData.currentPassword,
+        securityData.newPassword,
+      );
+      setSecurityData({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+    } catch (error) {
+      console.error("Failed to update password:", error);
+    }
   };
 
   console.log("profileData: ", profileData);
@@ -363,6 +381,26 @@ export const AccountSettingsDialog = ({
                     }}
                   />
                 </Grid>
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <TextField
+                    fullWidth
+                    label="Confirm New Password"
+                    type="password"
+                    name="confirmPassword"
+                    value={securityData.confirmPassword}
+                    onChange={handleSecurityChange}
+                    size="small"
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <VpnKeyIcon fontSize="small" />
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                  />
+                </Grid>
                 <Grid size={{ xs: 12 }}>
                   <Button
                     variant="outlined"
@@ -372,7 +410,10 @@ export const AccountSettingsDialog = ({
                     disabled={
                       !securityData.currentPassword ||
                       !securityData.newPassword ||
-                      !isAuthenticated
+                      !securityData.confirmPassword ||
+                      securityData.newPassword !== securityData.confirmPassword ||
+                      !isAuthenticated ||
+                      loading
                     }
                   >
                     Change Password

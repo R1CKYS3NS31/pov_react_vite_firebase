@@ -6,6 +6,8 @@ import {
   signUpUserWithEmailAndPassword,
   signInWithGoogleAuth,
   signOutFirebaseUser,
+  reauthenticateUserFirebase,
+  updateUserPasswordFirebase,
 } from "../service/firebase/config/firebase-auth";
 import { setUserFirebase } from "../service/firebase/controller/user-firebase";
 
@@ -122,6 +124,23 @@ export const useAuth = () => {
       .finally(() => setAuthLoading(false));
   }, [notify, handleApiError]);
 
+  const handleUpdatePassword = useCallback(
+    async (currentPassword, newPassword) => {
+      setAuthLoading(true);
+      return await reauthenticateUserFirebase(currentPassword)
+        .then(async () => await updateUserPasswordFirebase(newPassword))
+        .then(() => {
+          notify("Password updated successfully!", "success");
+        })
+        .catch((error) => {
+          handleApiError(error);
+            throw error;
+        })
+        .finally(() => setAuthLoading(false));
+    },
+    [notify, handleApiError],
+  );
+
   return {
     account: user,
     loading: loading || authLoading,
@@ -132,5 +151,6 @@ export const useAuth = () => {
     handleSignIn,
     handleGoogleSignIn,
     handleSignOut,
+    handleUpdatePassword,
   };
 };

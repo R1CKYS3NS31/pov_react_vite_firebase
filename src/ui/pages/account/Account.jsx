@@ -33,7 +33,6 @@ const Account = () => {
   const secondary =
     theme.palette.secondary?.main ?? theme.palette.primary.light;
 
-  const { isAuthenticated, handleSignOut } = useAuth();
   const {
     account,
     deleteAccount,
@@ -43,6 +42,12 @@ const Account = () => {
     updatePov,
     loading,
   } = useAccount();
+
+  const {
+    isAuthenticated,
+    handleSignOut,
+    handleUpdatePassword: updatePassword,
+  } = useAuth();
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [povDialogOpen, setPovDialogOpen] = useState(false);
@@ -337,6 +342,7 @@ const Account = () => {
         onClose={() => setSettingsOpen(false)}
         account={account}
         updateAccount={updateAccount}
+        updatePassword={updatePassword}
         deleteAccount={deleteAccount}
         isAuthenticated={isAuthenticated}
         loading={loading}
