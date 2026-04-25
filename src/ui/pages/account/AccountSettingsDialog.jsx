@@ -119,9 +119,6 @@ export const AccountSettingsDialog = ({
       .then(() => {
         onClose();
       })
-      .catch((error) => {
-        console.log(error);
-      });
   };
 
   const handleUpdatePassword = async () => {
@@ -144,9 +141,6 @@ export const AccountSettingsDialog = ({
       console.error("Failed to update password:", error);
     }
   };
-
-  console.log("profileData: ", profileData);
-  console.log("account:  ", account);
 
   return (
     <Dialog
